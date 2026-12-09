@@ -208,15 +208,19 @@
       border-radius: 18px; box-shadow: 0 16px 40px rgba(0,0,0,0.45); background: #fff;
     }
     .en-box {
-      padding: 18px 14px; border-radius: var(--radius-sm);
+      padding: 16px 14px; border-radius: var(--radius-sm);
       border: 1.5px dashed var(--border-strong);
       margin-bottom: 14px; min-height: 92px;
-      display: flex; flex-direction: column; justify-content: center;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
       cursor: pointer; transition: all 0.15s;
     }
     .en-box.revealed {
       border-style: solid; border-color: var(--accent);
       background: var(--accent-soft); cursor: default;
+    }
+    .en-content {
+      flex: 1; min-width: 0;
+      display: flex; flex-direction: column; justify-content: center;
     }
     .en-hidden-hint {
       text-align: center; color: var(--text-muted); font-size: 14px; font-weight: 700;
@@ -224,6 +228,18 @@
     .en-text {
       font-size: 19px; font-weight: 600; line-height: 1.65; color: var(--text);
     }
+    .en-speak-btn {
+      flex-shrink: 0;
+      width: 44px; height: 44px; border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--accent);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: all 0.12s;
+    }
+    .en-speak-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .en-speak-btn:active { transform: scale(0.95); }
+    .en-speak-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .en-speak-btn svg { width: 22px; height: 22px; display: block; }
 
     /* Prosody styling */
     .p-strong { font-weight: 800; color: var(--text); }
@@ -434,8 +450,17 @@
         </div>
 
         <div class="en-box" id="enBox">
-          <div class="en-hidden-hint" id="enHiddenHint">タップまたは Space で英文を表示</div>
-          <div class="en-text" id="enDisplay" style="display:none;"></div>
+          <div class="en-content">
+            <div class="en-hidden-hint" id="enHiddenHint">タップまたは Space で英文を表示</div>
+            <div class="en-text" id="enDisplay" style="display:none;"></div>
+          </div>
+          <button id="btnEnSpeak" class="en-speak-btn" type="button" title="英語を読み上げ (R)" aria-label="英語を読み上げ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </button>
         </div>
 
         <div class="btn-row" style="justify-content:space-between;">
@@ -865,6 +890,7 @@
       const enBox = document.getElementById('enBox');
       const enHint = document.getElementById('enHiddenHint');
       const enEl = document.getElementById('enDisplay');
+      const enSpeakBtn = document.getElementById('btnEnSpeak');
 
       if (queue.length === 0) {
         pillsEl.innerHTML = '<span class="pill">該当なし</span>';
@@ -875,9 +901,11 @@
         enBox.classList.remove('revealed');
         enHint.style.display = 'block';
         enEl.style.display = 'none';
+        if (enSpeakBtn) enSpeakBtn.disabled = true;
         document.querySelectorAll('.rate-btn').forEach(b => b.classList.remove('active'));
         return;
       }
+      if (enSpeakBtn) enSpeakBtn.disabled = false;
 
       const it = queue[currentIdx];
       const unit = ECOP_UNITS[it.unitId];
@@ -1327,6 +1355,10 @@
 
       document.getElementById('enBox').addEventListener('click', () => {
         if (!revealed) revealAnswer();
+      });
+      document.getElementById('btnEnSpeak').addEventListener('click', e => {
+        e.stopPropagation();
+        speakCurrent();
       });
       document.getElementById('btnReveal').addEventListener('click', () => {
         if (!revealed) revealAnswer();
