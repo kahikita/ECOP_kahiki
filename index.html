@@ -177,19 +177,21 @@
       font-size: 20px; font-weight: 700; line-height: 1.55;
       padding: 16px 14px; border-radius: var(--radius-sm);
       background: var(--surface-soft); margin-bottom: 14px;
-      min-height: 92px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      min-height: 84px; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 12px;
     }
-    .jp-text { flex: 1; min-width: 0; }
+    .jp-text { flex: 1; min-width: 0; width: 100%; }
     .jp-img-wrap {
-      display: none; flex-shrink: 0;
-      width: 88px; height: 88px; border-radius: 12px; overflow: hidden;
+      display: none; flex-shrink: 0; align-self: center;
+      width: 172px; height: 172px; border-radius: 16px; overflow: hidden;
       border: 1px solid var(--border); background: var(--surface);
       cursor: zoom-in;
     }
     .jp-img-wrap.has-img { display: block; }
     .jp-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     @media (min-width: 560px) {
-      .jp-img-wrap { width: 104px; height: 104px; }
+      .jp-box { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
+      .jp-text { width: auto; }
+      .jp-img-wrap { width: 148px; height: 148px; border-radius: 14px; align-self: auto; }
     }
     #imgLightbox {
       display: none; position: fixed; inset: 0; z-index: 120;
@@ -812,7 +814,7 @@
         'S' + s1 + '-' + sub1
       ];
       const uniq = Array.from(new Set(bases));
-      const exts = ['.jpg', '.webp', '.png'];
+      const exts = ['.png', '.jpg', '.webp'];
       const out = [];
       uniq.forEach(b => exts.forEach(ext => out.push('./images/' + b + ext)));
       return out;
