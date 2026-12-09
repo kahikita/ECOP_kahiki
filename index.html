@@ -189,9 +189,13 @@
     .jp-img-wrap.has-img { display: block; }
     .jp-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     @media (min-width: 560px) {
-      .jp-box { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
+      .jp-box { flex-direction: row; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 18px; }
       .jp-text { width: auto; }
-      .jp-img-wrap { width: 148px; height: 148px; border-radius: 14px; align-self: auto; }
+      .jp-img-wrap { width: 184px; height: 184px; border-radius: 16px; align-self: auto; }
+    }
+    @media (min-width: 760px) {
+      .jp-box { gap: 22px; padding: 18px 22px; }
+      .jp-img-wrap { width: 230px; height: 230px; border-radius: 18px; }
     }
     #imgLightbox {
       display: none; position: fixed; inset: 0; z-index: 120;
