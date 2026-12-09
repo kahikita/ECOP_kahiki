@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ECOP口頭英作" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>ECOP 口頭英作トレーナー</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-dark: #4338ca;
+      --accent-soft: #eef2ff;
+      --good: #059669;
+      --good-soft: #ecfdf5;
+      --good-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --bad: #dc2626;
+      --bad-soft: #fef2f2;
+      --bad-border: #fecaca;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+      --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+    }
+    html.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-soft: #334155;
+      --border: #334155;
+      --border-strong: #475569;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #818cf8;
+      --accent-dark: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.18);
+      --good: #34d399;
+      --good-soft: rgba(16, 185, 129, 0.15);
+      --good-border: rgba(52, 211, 153, 0.35);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --warn-border: rgba(251, 191, 36, 0.35);
+      --bad: #f87171;
+      --bad-soft: rgba(239, 68, 68, 0.15);
+      --bad-border: rgba(248, 113, 113, 0.35);
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+    }
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .header-inner {
+      max-width: 760px; margin: 0 auto;
+      padding: 10px 14px 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-badge {
+      background: var(--accent); color: #fff;
+      font-weight: 800; font-size: 12px; letter-spacing: 0.04em;
+      padding: 4px 8px; border-radius: 8px;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; margin: 0; }
+    .header-right { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      border: 1px solid var(--border); background: var(--surface-soft);
+      color: var(--text); border-radius: 10px;
+      padding: 6px 10px; font-size: 12px; font-weight: 700;
+    }
+    .icon-btn:hover { border-color: var(--border-strong); }
+
+    /* Nav tabs */
+    .tabs {
+      max-width: 760px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      padding: 0 14px 10px;
+    }
+    .tab-btn {
+      border: 1px solid transparent; background: var(--surface-soft);
+      color: var(--text-muted); border-radius: 10px;
+      padding: 8px 4px; font-size: 12.5px; font-weight: 700; text-align: center;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--accent); color: #ffffff;
+    }
+
+    /* Main */
+    main {
+      max-width: 760px; margin: 0 auto;
+      padding: 14px 14px calc(40px + env(safe-area-inset-bottom, 0px));
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 14.5px; font-weight: 800; margin: 0 0 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .muted { color: var(--text-muted); font-size: 12.5px; }
+
+    /* Practice Card */
+    .practice-meta {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+      margin-bottom: 10px;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center;
+      font-size: 11.5px; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px;
+      background: var(--surface-soft); color: var(--text-muted);
+    }
+    .pill-accent { background: var(--accent-soft); color: var(--accent); }
+    .progress-bar-wrap {
+      height: 6px; background: var(--surface-soft); border-radius: 999px;
+      overflow: hidden; margin-bottom: 14px;
+    }
+    .progress-bar-fill {
+      height: 100%; background: var(--accent); width: 0%; transition: width 0.2s;
+    }
+    .jp-box {
+      font-size: 20px; font-weight: 700; line-height: 1.55;
+      padding: 18px 14px; border-radius: var(--radius-sm);
+      background: var(--surface-soft); margin-bottom: 14px;
+      min-height: 86px; display: flex; align-items: center;
+    }
+    .en-box {
+      padding: 18px 14px; border-radius: var(--radius-sm);
+      border: 1.5px dashed var(--border-strong);
+      margin-bottom: 14px; min-height: 92px;
+      display: flex; flex-direction: column; justify-content: center;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .en-box.revealed {
+      border-style: solid; border-color: var(--accent);
+      background: var(--accent-soft); cursor: default;
+    }
+    .en-hidden-hint {
+      text-align: center; color: var(--text-muted); font-size: 14px; font-weight: 700;
+    }
+    .en-text {
+      font-size: 19px; font-weight: 600; line-height: 1.65; color: var(--text);
+    }
+
+    /* Prosody styling */
+    .p-strong { font-weight: 800; color: var(--text); }
+    .p-weak { font-weight: 400; color: var(--text-muted); font-size: 0.93em; }
+    .p-slash { color: var(--accent); font-weight: 700; margin: 0 4px; opacity: 0.85; }
+
+    /* Controls */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--text); border-radius: 12px;
+      padding: 10px 14px; font-size: 13.5px; font-weight: 700;
+      transition: all 0.12s;
+    }
+    .btn:hover { background: var(--surface-soft); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+    .btn-full { width: 100%; }
+
+    .rate-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+    }
+    .rate-btn {
+      border-radius: 14px; padding: 12px 6px; font-size: 13px; font-weight: 800;
+      border: 1.5px solid var(--border); background: var(--surface);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .rate-btn.good { border-color: var(--good-border); background: var(--good-soft); color: var(--good); }
+    .rate-btn.warn { border-color: var(--warn-border); background: var(--warn-soft); color: var(--warn); }
+    .rate-btn.bad  { border-color: var(--bad-border);  background: var(--bad-soft);  color: var(--bad); }
+    .rate-btn.active { box-shadow: 0 0 0 2px currentColor; }
+    .rate-sub { font-size: 10.5px; font-weight: 600; opacity: 0.85; }
+
+    .audio-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      justify-content: space-between; margin-top: 10px; padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Forms & Setup */
+    .form-grid { display: grid; gap: 10px; }
+    .level-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--text); border-radius: 999px;
+      padding: 6px 12px; font-size: 12.5px; font-weight: 700;
+    }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    select, input[type="number"], input[type="text"] {
+      border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--text); border-radius: 10px;
+      padding: 9px 11px; font-size: 14px; width: 100%;
+    }
+    .range-row {
+      display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 8px; align-items: center;
+      margin-bottom: 8px;
+    }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 0; border-bottom: 1px solid var(--border);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-label { font-size: 13.5px; font-weight: 700; }
+    .toggle-desc { font-size: 11.5px; color: var(--text-muted); }
+    input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+
+    /* Stats */
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box {
+      background: var(--surface-soft); border-radius: 12px; padding: 10px 6px; text-align: center;
+    }
+    .stat-num { font-size: 19px; font-weight: 800; }
+    .stat-lbl { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+    .unit-list { display: grid; gap: 8px; max-height: 460px; overflow-y: auto; }
+    .unit-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer; background: var(--surface);
+    }
+    .unit-item:hover { border-color: var(--accent); }
+    .unit-name { font-size: 13.5px; font-weight: 700; }
+    .unit-meta { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Drill list */
+    .drill-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      margin-bottom: 8px; background: var(--surface);
+    }
+    .drill-jp { font-size: 14.5px; font-weight: 700; margin-bottom: 6px; }
+    .drill-en { font-size: 14px; color: var(--accent); font-weight: 600; }
+
+    /* Toast */
+    #toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #ffffff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none;
+      transition: all 0.2s; z-index: 100; max-width: 90vw; text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ==================== A4 PRINT SHEET ==================== */
+    #printSheet { display: none; }
+    @page { size: A4 portrait; margin: 10mm 12mm; }
+    @media print {
+      html, body, html.dark, html.dark body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      header, main, #toast { display: none !important; }
+      #printSheet {
+        display: block !important;
+        width: 100%;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-header {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 8pt;
+        border-bottom: 1.2pt solid #0f172a; padding-bottom: 5pt; margin-bottom: 6pt;
+      }
+      .print-title { font-size: 12pt; font-weight: 700; color: #0f172a; }
+      .print-meta { font-size: 8pt; color: #475569; text-align: right; }
+      .print-col-heads {
+        display: grid; grid-template-columns: 1fr 1fr;
+        border-bottom: 0.8pt solid #94a3b8;
+        font-size: 8pt; font-weight: 700; color: #475569;
+        padding-bottom: 3pt; margin-bottom: 2pt;
+      }
+      .print-col-heads > div:first-child { padding-right: 10pt; }
+      .print-col-heads > div:last-child { padding-left: 10pt; }
+      .print-unit-banner {
+        background: #f1f5f9 !important; color: #334155 !important;
+        font-size: 8pt; font-weight: 700;
+        padding: 3pt 6pt; margin-top: 5pt; border-radius: 3pt;
+        break-after: avoid; page-break-after: avoid;
+      }
+      .print-row {
+        display: grid; grid-template-columns: 1fr 1fr;
+        border-bottom: 0.5pt solid #cbd5e1;
+        break-inside: avoid; page-break-inside: avoid;
+      }
+      .print-col-jp {
+        padding: 5.5pt 10pt 5.5pt 2pt;
+        font-size: 9.5pt; line-height: 1.5; color: #0f172a;
+        display: flex; align-items: baseline; gap: 5pt;
+      }
+      .print-badge {
+        font-size: 7.2pt; font-weight: 700; color: #475569;
+        background: #f1f5f9 !important; border: 0.5pt solid #cbd5e1;
+        border-radius: 3pt; padding: 0.5pt 3.5pt; white-space: nowrap; flex-shrink: 0;
+      }
+      .print-col-en {
+        padding: 5.5pt 2pt 5.5pt 10pt;
+        font-size: 9.5pt; line-height: 1.5; color: #0f172a;
+      }
+      #printSheet.with-fold-line .print-col-en {
+        border-left: 1pt dashed #94a3b8;
+      }
+      #printSheet.with-prosody .p-strong { font-weight: 700; color: #0f172a; }
+      #printSheet.with-prosody .p-weak { font-weight: 400; color: #64748b; font-size: 9pt; }
+      #printSheet.with-prosody .p-slash { color: #6366f1; font-weight: 700; margin: 0 2.5pt; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge">ECOP</span>
+        <h1 class="brand-title">口頭英作トレーナー</h1>
+      </div>
+      <div class="header-right">
+        <button id="btnQuickPrint" class="icon-btn" type="button">A4書き出し</button>
+        <button id="btnDark" class="icon-btn" type="button">ダーク</button>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="メインナビゲーション">
+      <button class="tab-btn active" data-tab="practice" type="button">練習</button>
+      <button class="tab-btn" data-tab="setup" type="button">出題設定</button>
+      <button class="tab-btn" data-tab="generate" type="button">類題</button>
+      <button class="tab-btn" data-tab="stats" type="button">進捗・管理</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ==================== PRACTICE TAB ==================== -->
+    <section id="tab-practice" class="panel active">
+      <div class="card">
+        <div class="practice-meta">
+          <div class="pills" id="practicePills"></div>
+          <span class="muted" id="practiceCounter">0 / 0</span>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="practiceProgress"></div></div>
+
+        <div class="jp-box" id="jpDisplay">出題対象がありません</div>
+
+        <div class="en-box" id="enBox">
+          <div class="en-hidden-hint" id="enHiddenHint">タップまたは Space で英文を表示</div>
+          <div class="en-text" id="enDisplay" style="display:none;"></div>
+        </div>
+
+        <div class="btn-row" style="justify-content:space-between;">
+          <div class="btn-row">
+            <button id="btnPrev" class="btn btn-sm" type="button">前へ</button>
+            <button id="btnReveal" class="btn btn-primary btn-sm" type="button">答えを表示</button>
+            <button id="btnNext" class="btn btn-sm" type="button">次へ</button>
+          </div>
+          <button id="btnPracticePrint" class="btn btn-sm" type="button">A4書き出し</button>
+        </div>
+
+        <div class="rate-grid">
+          <button class="rate-btn good" data-rate="good" type="button">
+            <span>◎ 言えた</span><span class="rate-sub">キー 1</span>
+          </button>
+          <button class="rate-btn warn" data-rate="warn" type="button">
+            <span>△ 詰まった</span><span class="rate-sub">キー 2</span>
+          </button>
+          <button class="rate-btn bad" data-rate="bad" type="button">
+            <span>× 言えない</span><span class="rate-sub">キー 3</span>
+          </button>
+        </div>
+
+        <div class="audio-bar">
+          <div class="btn-row">
+            <button id="btnSpeak" class="btn btn-sm" type="button">英語を読み上げ (R)</button>
+            <select id="rateSelect" style="width:auto; padding:6px 8px; font-size:12px;">
+              <option value="0.75">0.75x</option>
+              <option value="0.9">0.9x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.15">1.15x</option>
+            </select>
+          </div>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; cursor:pointer;">
+            <input id="chkProsodyLive" type="checkbox" checked />
+            発音ガイド
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SETUP TAB ==================== -->
+    <section id="tab-setup" class="panel">
+      <div class="card">
+        <div class="card-title">1. レベル・単元 <span class="muted" id="matchCountBadge">1,559文</span></div>
+        <div class="level-pills" id="levelChips" style="margin-bottom:10px;"></div>
+        <select id="unitSelect"></select>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          2. セクション範囲指定（S1〜S292・複数指定可）
+          <button id="btnAddRange" class="btn btn-sm" type="button">+ 範囲追加</button>
+        </div>
+        <div id="rangeRows"></div>
+        <div class="muted">例：1〜18、50〜60 のように複数範囲をまとめて出題・A4書き出しできます。空欄ならレベル/単元全体が対象です。</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">3. 出題条件</div>
+        <div class="form-grid">
+          <div>
+            <div class="muted" style="margin-bottom:4px;">絞り込み</div>
+            <select id="filterMode">
+              <option value="all">すべて</option>
+              <option value="unseen">未学習のみ</option>
+              <option value="weak">苦手優先（× と △）</option>
+              <option value="bad">× のみ</option>
+              <option value="good">◎ のみ</option>
+            </select>
+          </div>
+          <div>
+            <div class="muted" style="margin-bottom:4px;">出題順</div>
+            <select id="orderMode">
+              <option value="seq">テキスト順（S1→S292）</option>
+              <option value="random">ランダム</option>
+              <option value="weakFirst">苦手優先順（×→△→未→◎）</option>
+            </select>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">答え表示時に英語を自動読み上げ</div>
+              <div class="toggle-desc">ブラウザの英語音声（en-US）で再生</div>
+            </div>
+            <input id="chkAutoSpeak" type="checkbox" />
+          </div>
+        </div>
+        <button id="btnApplySetup" class="btn btn-primary btn-full" style="margin-top:12px;" type="button">この条件で練習を開始</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">4. A4書き出し（左右見開きシート）</div>
+        <p class="muted" style="margin:0 0 10px;">
+          左に日本語・右に英語のA4縦レイアウトで書き出します。半分に折って英作練習ができ、印刷ダイアログから「PDFとして保存」もできます。
+        </p>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">発音ガイド（チャンク ╱・強弱）を含める</div>
+            <div class="toggle-desc">OFFにすると通常の英文のみでスッキリ表示</div>
+          </div>
+          <input id="chkPrintProsody" type="checkbox" checked />
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">中央の折り線（点線）を表示する</div>
+            <div class="toggle-desc">半分に折るときの目印になる縦の点線</div>
+          </div>
+          <input id="chkPrintFoldLine" type="checkbox" checked />
+        </div>
+        <button id="btnSetupPrint" class="btn btn-primary btn-full" style="margin-top:12px;" type="button">
+          現在の条件でA4書き出し（印刷 / PDF保存）
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== GENERATE TAB ==================== -->
+    <section id="tab-generate" class="panel">
+      <div class="card">
+        <div class="card-title">オフライン類題ドリル（API不要）</div>
+        <p class="muted" style="margin:0 0 10px;">
+          選んだ単元の文型からランダムにシャッフル・抽出して10問テストを作成します。そのままA4書き出しも可能です。
+        </p>
+        <div class="form-grid">
+          <select id="genUnitSelect"></select>
+          <div class="btn-row">
+            <button id="btnGenDrill" class="btn btn-primary" type="button">10問ドリルを作成</button>
+            <button id="btnPrintDrill" class="btn" type="button">このドリルをA4書き出し</button>
+          </div>
+        </div>
+      </div>
+      <div id="drillOutput"></div>
+    </section>
+
+    <!-- ==================== STATS TAB ==================== -->
+    <section id="tab-stats" class="panel">
+      <div class="card">
+        <div class="card-title">学習進捗（全1,559文）</div>
+        <div class="stat-grid" id="statSummary"></div>
+        <div class="btn-row">
+          <button id="btnExportJson" class="btn btn-sm" type="button">バックアップ保存 (JSON)</button>
+          <label class="btn btn-sm" style="margin:0;">
+            バックアップ読込
+            <input id="fileImportJson" type="file" accept=".json,application/json" style="display:none;" />
+          </label>
+          <button id="btnResetProgress" class="btn btn-sm" style="color:var(--bad); border-color:var(--bad-border);" type="button">履歴リセット</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">単元別進捗（タップで練習へ）</div>
+        <div class="unit-list" id="unitProgressList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+  <div id="printSheet" aria-hidden="true"></div>
+
+  <script>
+    const ECOP_UNITS = [{"id":0,"level":1,"name":"S+be+C1","tracks":["1-TR2"]},{"id":1,"level":1,"name":"S+be+C2","tracks":["1-TR3"]},{"id":2,"level":1,"name":"一般動詞 現在形","tracks":["1-TR4"]},{"id":3,"level":1,"name":"一般動詞 過去形","tracks":["1-TR5"]},{"id":4,"level":1,"name":"所有格・目的格/形容詞・副詞","tracks":["1-TR6"]},{"id":5,"level":1,"name":"it, they/the の基本用法","tracks":["1-TR7"]},{"id":6,"level":1,"name":"be going to","tracks":["1-TR8"]},{"id":7,"level":1,"name":"When","tracks":["1-TR9"]},{"id":8,"level":1,"name":"Where","tracks":["1-TR10"]},{"id":9,"level":1,"name":"Who/Whose","tracks":["1-TR11"]},{"id":10,"level":1,"name":"What","tracks":["1-TR12"]},{"id":11,"level":1,"name":"Which","tracks":["1-TR13"]},{"id":12,"level":1,"name":"How","tracks":["1-TR14","1-TR15"]},{"id":13,"level":1,"name":"Why","tracks":["1-TR16"]},{"id":14,"level":1,"name":"Where in","tracks":["1-TR17"]},{"id":15,"level":1,"name":"will/can","tracks":["1-TR18"]},{"id":16,"level":1,"name":"may/must/should","tracks":["1-TR19"]},{"id":17,"level":1,"name":"will you","tracks":["1-TR20"]},{"id":18,"level":1,"name":"would like to/助動詞応用","tracks":["1-TR21"]},{"id":19,"level":1,"name":"want to","tracks":["1-TR22"]},{"id":20,"level":1,"name":"have to","tracks":["1-TR23"]},{"id":21,"level":2,"name":"SVOO","tracks":["2-TR1"]},{"id":22,"level":2,"name":"命令文","tracks":["2-TR2"]},{"id":23,"level":2,"name":"進行形","tracks":["2-TR3"]},{"id":24,"level":2,"name":"we/you/they","tracks":["2-TR4"]},{"id":25,"level":2,"name":"some/any","tracks":["2-TR5"]},{"id":26,"level":2,"name":"存在表現","tracks":["2-TR6"]},{"id":27,"level":2,"name":"it の特別用法","tracks":["2-TR7"]},{"id":28,"level":2,"name":"名詞節１","tracks":["2-TR8"]},{"id":29,"level":2,"name":"否定疑問","tracks":["2-TR9"]},{"id":30,"level":2,"name":"副詞節 (when/after)","tracks":["2-TR10"]},{"id":31,"level":2,"name":"副詞節 (before/until)","tracks":["2-TR11"]},{"id":32,"level":2,"name":"副詞節 (if/because)","tracks":["2-TR12"]},{"id":33,"level":2,"name":"副詞節 (though/副詞節のまとめ)","tracks":["2-TR13"]},{"id":34,"level":2,"name":"比較・原級","tracks":["2-TR14"]},{"id":35,"level":2,"name":"比較・比較級","tracks":["2-TR15"]},{"id":36,"level":2,"name":"比較・最上級","tracks":["2-TR16"]},{"id":37,"level":2,"name":"比較応用","tracks":["2-TR17"]},{"id":38,"level":2,"name":"比較 Idioms","tracks":["2-TR18"]},{"id":39,"level":2,"name":"不定詞・動名詞","tracks":["2-TR19","2-TR20","2-TR21"]},{"id":40,"level":2,"name":"受動態","tracks":["2-TR22","2-TR23","2-TR24"]},{"id":41,"level":3,"name":"現在完了","tracks":["3-TR1","3-TR2","3-TR3"]},{"id":42,"level":3,"name":"再帰代名詞","tracks":["3-TR4"]},{"id":43,"level":3,"name":"不定代名詞","tracks":["3-TR5","3-TR6","3-TR7"]},{"id":44,"level":3,"name":"SVOC1","tracks":["3-TR8"]},{"id":45,"level":3,"name":"SVOC2","tracks":["3-TR9"]},{"id":46,"level":3,"name":"感嘆文","tracks":["3-TR10"]},{"id":47,"level":3,"name":"give/get/have","tracks":["3-TR11","3-TR12","3-TR13"]},{"id":48,"level":3,"name":"関係代名詞・主格","tracks":["3-TR14"]},{"id":49,"level":3,"name":"関係代名詞・所有格","tracks":["3-TR15"]},{"id":50,"level":3,"name":"関係代名詞・目的格","tracks":["3-TR16"]},{"id":51,"level":3,"name":"関係代名詞 まとめ","tracks":["3-TR17"]},{"id":52,"level":3,"name":"関係副詞 when","tracks":["3-TR18"]},{"id":53,"level":3,"name":"関係副詞 where","tracks":["3-TR19"]},{"id":54,"level":3,"name":"関係副詞 why","tracks":["3-TR20"]},{"id":55,"level":3,"name":"関係副詞 まとめ","tracks":["3-TR21"]},{"id":56,"level":3,"name":"名詞節２ that","tracks":["3-TR22","3-TR23","3-TR24"]},{"id":57,"level":4,"name":"名詞節 疑問詞節","tracks":["4-TR1","4-TR2","4-TR3"]},{"id":58,"level":4,"name":"関係代名詞２ what","tracks":["4-TR4","4-TR5"]},{"id":59,"level":4,"name":"those who","tracks":["4-TR6"]},{"id":60,"level":4,"name":"all + S + V","tracks":["4-TR7"]},{"id":61,"level":4,"name":"関係代名詞 that","tracks":["4-TR8"]},{"id":62,"level":4,"name":"不定詞・動名詞２","tracks":["4-TR9","4-TR10","4-TR11"]},{"id":63,"level":4,"name":"SVOC3","tracks":["4-TR12"]},{"id":64,"level":4,"name":"SVOC4","tracks":["4-TR13"]},{"id":65,"level":4,"name":"分詞の形容詞的用法","tracks":["4-TR14","4-TR15","4-TR16"]},{"id":66,"level":4,"name":"分詞構文","tracks":["4-TR17","4-TR18"]},{"id":67,"level":4,"name":"否 定","tracks":["4-TR19","4-TR20","4-TR21"]},{"id":68,"level":4,"name":"仮定法","tracks":["4-TR22","4-TR23","4-TR24"]}];
+    const ECOP_RAW = [[1,1,0,1,1,4,1,"1-TR2","私は生徒です。","I am a student."],[2,1,0,1,2,4,1,"1-TR2","あなたは会社員です。","You are an office worker."],[3,1,0,1,3,4,1,"1-TR2","彼は幸せです。","He is happy."],[4,1,0,1,4,4,1,"1-TR2","彼女はすばらしい。","She is great."],[5,1,0,2,1,4,1,"1-TR2","私は生徒ではない。","I'm not a student."],[6,1,0,2,2,4,1,"1-TR2","あなたは会社員ではない。","You aren't an office worker."],[7,1,0,2,3,4,1,"1-TR2","彼は親切ではない。","He isn't kind."],[8,1,0,2,4,4,1,"1-TR2","彼女は悲しくない。","She isn't sad."],[9,1,0,3,1,8,1,"1-TR2","あなたは会社員ですか。","Are you an office worker?"],[10,1,0,3,2,8,1,"1-TR2","はい。","Yes, I am."],[11,1,0,3,3,8,1,"1-TR2","彼は生徒ですか。","Is he a student?"],[12,1,0,3,4,8,1,"1-TR2","いいえ。","No, he isn't."],[13,1,0,3,5,8,1,"1-TR2","彼女はすばらしいですか。","Is she great?"],[14,1,0,3,6,8,1,"1-TR2","はい。","Yes, she is."],[15,1,0,3,7,8,1,"1-TR2","Tomは親切ですか。","Is Tom kind?"],[16,1,0,3,8,8,1,"1-TR2","いいえ。","No, he isn't."],[17,1,0,4,1,4,1,"1-TR2","これはコンピュータです。","This is a computer."],[18,1,0,4,2,4,1,"1-TR2","あれは事務所です。","That is an office."],[19,1,0,4,3,4,1,"1-TR2","こちらはSmith氏です。","This is Mr. Smith."],[20,1,0,4,4,4,1,"1-TR2","あれは新しい。","That is new."],[21,1,0,5,1,4,1,"1-TR2","これはコンピュータではない。","This isn't a computer."],[22,1,0,5,2,4,1,"1-TR2","あれは事務所ではない。","That isn't an office."],[23,1,0,5,3,4,1,"1-TR2","こちらはSmith氏ではない。","This isn't Mr. Smith."],[24,1,0,5,4,4,1,"1-TR2","あれは新しくない。","That isn't new."],[25,1,0,6,1,8,1,"1-TR2","これはコンピュータですか。","Is this a computer?"],[26,1,0,6,2,8,1,"1-TR2","はい。","Yes, it is."],[27,1,0,6,3,8,2,"1-TR2","あれは事務所ですか。","Is that an office?"],[28,1,0,6,4,8,2,"1-TR2","いいえ。","No, it isn't."],[29,1,0,6,5,8,2,"1-TR2","こちらはSmith氏ですか。","Is this Mr. Smith?"],[30,1,0,6,6,8,2,"1-TR2","はい。","Yes, he is."],[31,1,0,6,7,8,2,"1-TR2","あれは新しいですか。","Is that new?"],[32,1,0,6,8,8,2,"1-TR2","いいえ。","No, it isn't."],[33,1,0,7,1,3,2,"1-TR2","私達はパイロットです。","We are pilots."],[34,1,0,7,2,3,2,"1-TR2","あなた達は子供です。","You are children."],[35,1,0,7,3,3,2,"1-TR2","彼らは警察官です。","They are police officers."],[36,1,0,8,1,3,2,"1-TR2","私達はパイロットではない。","We aren't pilots."],[37,1,0,8,2,3,2,"1-TR2","あなた達は警察官ではない。","You aren't police officers."],[38,1,0,8,3,3,2,"1-TR2","彼らは大丈夫ではない。","They aren't fine."],[39,1,0,9,1,8,2,"1-TR2","あなた達はパイロットですか。","Are you pilots?"],[40,1,0,9,2,8,2,"1-TR2","はい。","Yes, we are."],[41,1,0,9,3,8,2,"1-TR2","彼らは警察官ですか。","Are they police officers?"],[42,1,0,9,4,8,2,"1-TR2","いいえ。","No, they aren't."],[43,1,0,9,5,8,2,"1-TR2","あなたたちは大丈夫ですか。","Are you fine?"],[44,1,0,9,6,8,2,"1-TR2","はい。","Yes, we are."],[45,1,0,9,7,8,2,"1-TR2","彼らは日本人ですか。","Are they Japanese?"],[46,1,0,9,8,8,2,"1-TR2","いいえ。","No, they aren't."],[47,1,1,10,1,4,2,"1-TR3","これらは教科書です。","These are textbooks."],[48,1,1,10,2,4,2,"1-TR3","あれらは辞書です。","Those are dictionaries."],[49,1,1,10,3,4,2,"1-TR3","これらはスクールバスです。","These are school buses."],[50,1,1,10,4,4,2,"1-TR3","あれらは大きい。","Those are large."],[51,1,1,11,1,4,2,"1-TR3","これらは教科書ではない。","These aren't textbooks."],[52,1,1,11,2,4,2,"1-TR3","あれらは辞書ではない。","Those aren't dictionaries."],[53,1,1,11,3,4,3,"1-TR3","これらはスクールバスではない。","These aren't school buses."],[54,1,1,11,4,4,3,"1-TR3","あれらは大きくない。","Those aren't large."],[55,1,1,12,1,8,3,"1-TR3","これらは教科書ですか。","Are these textbooks?"],[56,1,1,12,2,8,3,"1-TR3","はい。","Yes they are."],[57,1,1,12,3,8,3,"1-TR3","あれらは辞書ですか。","Are those dictionaries?"],[58,1,1,12,4,8,3,"1-TR3","いいえ。","No, they aren't."],[59,1,1,12,5,8,3,"1-TR3","これらはスクールバスですか。","Are these school buses?"],[60,1,1,12,6,8,3,"1-TR3","はい。","Yes they are."],[61,1,1,12,7,8,3,"1-TR3","あれらは大きいですか。","Are those large?"],[62,1,1,12,8,8,3,"1-TR3","いいえ。","No, they aren't."],[63,1,1,13,1,3,3,"1-TR3","私は教師でした。","I was a teacher."],[64,1,1,13,2,3,3,"1-TR3","彼は大学生でした。","He was a college student."],[65,1,1,13,3,3,3,"1-TR3","彼女は若かった。","She was young."],[66,1,1,14,1,3,3,"1-TR3","Tomは教師ではなかった。","Tom wasn't a teacher."],[67,1,1,14,2,3,3,"1-TR3","あなたは大学生ではなかった。","You weren't a college student."],[68,1,1,14,3,3,3,"1-TR3","彼女は若くはなかった。","She wasn't young."],[69,1,1,15,1,6,3,"1-TR3","あなたは教師でしたか。","Were you a teacher?"],[70,1,1,15,2,6,3,"1-TR3","はい。","Yes, I was."],[71,1,1,15,3,6,3,"1-TR3","彼は大学生でしたか。","Was he a college student?"],[72,1,1,15,4,6,3,"1-TR3","いいえ。","No, he wasn't."],[73,1,1,15,5,6,3,"1-TR3","Tomは若かったですか。","Was Tom young?"],[74,1,1,15,6,6,3,"1-TR3","はい。","Yes, he was."],[75,1,1,16,1,3,3,"1-TR3","私達は初心者でした。","We were beginners."],[76,1,1,16,2,3,3,"1-TR3","あなた達は同級生でした。","You were classmates."],[77,1,1,16,3,3,3,"1-TR3","彼らは間違っていました。","They were wrong."],[78,1,1,17,1,3,3,"1-TR3","私達は初心者ではなかった。","We weren't beginners."],[79,1,1,17,2,3,3,"1-TR3","あなた達は同級生ではなかった。","You weren't classmates."],[80,1,1,17,3,3,4,"1-TR3","彼らは間違っていなかった。","They weren't wrong."],[81,1,1,18,1,6,4,"1-TR3","私達は初心者でしたか。","Were we beginners?"],[82,1,1,18,2,6,4,"1-TR3","はい。","Yes, we were."],[83,1,1,18,3,6,4,"1-TR3","あなた達は同級生でしたか。","Were you classmates?"],[84,1,1,18,4,6,4,"1-TR3","いいえ。","No, we weren't."],[85,1,1,18,5,6,4,"1-TR3","彼らは間違っていましたか。","Were they wrong?"],[86,1,1,18,6,6,4,"1-TR3","はい。","Yes, they were."],[87,1,2,19,1,3,4,"1-TR4","私は大阪に住んでいます。","I live in Osaka."],[88,1,2,19,2,3,4,"1-TR4","あなたは車を持っています。","You have a car."],[89,1,2,19,3,3,4,"1-TR4","私達は英語を話します。","We speak English."],[90,1,2,20,1,3,4,"1-TR4","彼らは大阪に住んでいません。","They don't live in Osaka."],[91,1,2,20,2,3,4,"1-TR4","あなたは車を持っていません。","You don't have a car."],[92,1,2,20,3,3,4,"1-TR4","私達は全く英語を話しません。","We don't speak English at all."],[93,1,2,21,1,6,4,"1-TR4","彼らは大阪に住んでいますか。","Do they live in Osaka?"],[94,1,2,21,2,6,4,"1-TR4","はい。","Yes, they do."],[95,1,2,21,3,6,4,"1-TR4","あなたは車を持っていますか。","Do you have a car?"],[96,1,2,21,4,6,4,"1-TR4","いいえ。","No, I don't."],[97,1,2,21,5,6,4,"1-TR4","あなたは英語を話しますか。","Do you speak English?"],[98,1,2,21,6,6,4,"1-TR4","いいえ。","No, I don't."],[99,1,2,22,1,3,4,"1-TR4","彼は学校へ行きます。","He goes to school."],[100,1,2,22,2,3,4,"1-TR4","彼女は犬を飼っています。","She has a dog."],[101,1,2,22,3,3,4,"1-TR4","Tomはサラダが好きです。","Tom likes salad."],[102,1,2,23,1,3,4,"1-TR4","彼は学校へ歩いて行きません。","He doesn't walk to school."],[103,1,2,23,2,3,4,"1-TR4","彼女は犬を飼っていません。","She doesn't have a dog."],[104,1,2,23,3,3,4,"1-TR4","Tomは全くサラダが好きではない。","Tom doesn't like salad at all."],[105,1,2,24,1,6,5,"1-TR4","彼は学校へ歩いて行きますか。","Does he walk to school?"],[106,1,2,24,2,6,5,"1-TR4","はい。","Yes, he does."],[107,1,2,24,3,6,5,"1-TR4","彼女は犬を飼っていますか。","Does she have a dog?"],[108,1,2,24,4,6,5,"1-TR4","いいえ。","No, she doesn't."],[109,1,2,24,5,6,5,"1-TR4","Tomはサラダが好きですか。","Does Tom like salad?"],[110,1,2,24,6,6,5,"1-TR4","はい。","Yes, he does."],[111,1,3,25,1,3,5,"1-TR5","私は音楽を聞きました。","I listened to music."],[112,1,3,25,2,3,5,"1-TR5","あなたはピアノを弾きました。","You played the piano."],[113,1,3,25,3,3,5,"1-TR5","彼はテレビを見ました。","He watched TV."],[114,1,3,26,1,3,5,"1-TR5","彼女は音楽を聞きませんでした。","She didn't listen to music."],[115,1,3,26,2,3,5,"1-TR5","Tomはピアノを弾きませんでした。","Tom didn't play the piano."],[116,1,3,26,3,3,5,"1-TR5","彼らは全くテレビを見ませんでした。","They didn't watch TV at all."],[117,1,3,27,1,6,5,"1-TR5","あなたは音楽を聞きましたか。","Did you listen to music?"],[118,1,3,27,2,6,5,"1-TR5","はい。","Yes, I did."],[119,1,3,27,3,6,5,"1-TR5","彼はピアノを弾きましたか。","Did he play the piano?"],[120,1,3,27,4,6,5,"1-TR5","いいえ。","No, he didn't."],[121,1,3,27,5,6,5,"1-TR5","彼女はテレビを見ましたか。","Did she watch TV?"],[122,1,3,27,6,6,5,"1-TR5","はい。","Yes, she did."],[123,1,3,28,1,3,5,"1-TR5","私はKateに会いました。","I met Kate."],[124,1,3,28,2,3,5,"1-TR5","あなたは風邪をひいていました。","You had a cold."],[125,1,3,28,3,3,5,"1-TR5","彼は映画を見ました。","He saw the film."],[126,1,3,29,1,3,5,"1-TR5","彼女はKateに会いませんでした。","She didn't meet Kate."],[127,1,3,29,2,3,5,"1-TR5","Tomは風邪をひいていませんでした。","Tom didn't have a cold."],[128,1,3,29,3,3,5,"1-TR5","私達は全く映画を見ませんでした。","We didn't see the film at all."],[129,1,3,30,1,6,5,"1-TR5","私はKateに会いましたか。","Did I meet Kate?"],[130,1,3,30,2,6,5,"1-TR5","はい。","Yes, you did."],[131,1,3,30,3,6,6,"1-TR5","あなたは風邪をひいていましたか。","Did you have a cold?"],[132,1,3,30,4,6,6,"1-TR5","いいえ。","No, I didn't."],[133,1,3,30,5,6,6,"1-TR5","私達は映画を見ましたか。","Did we see the film?"],[134,1,3,30,6,6,6,"1-TR5","はい。","Yes we did."],[135,1,4,31,1,7,6,"1-TR6","私の家","my house"],[136,1,4,31,2,7,6,"1-TR6","あなたの会社","your company"],[137,1,4,31,3,7,6,"1-TR6","彼の仕事","his job"],[138,1,4,31,4,7,6,"1-TR6","彼女の考え","her idea"],[139,1,4,31,5,7,6,"1-TR6","私達の兄","our brother"],[140,1,4,31,6,7,6,"1-TR6","あなた達の姉","your sister"],[141,1,4,31,7,7,6,"1-TR6","彼らの友達","their friend"],[142,1,4,32,1,4,6,"1-TR6","Tomは私を知っている。","Tom knows me."],[143,1,4,32,2,4,6,"1-TR6","Tomはあなた達を知らない。","Tom doesn't know you."],[144,1,4,32,3,4,6,"1-TR6","Tomはあなたを知っていますか。","Does Tom know you?"],[145,1,4,32,4,4,6,"1-TR6","はい。","Yes, he does."],[146,1,4,33,1,6,6,"1-TR6","これは大きな公園です。","This is a big park."],[147,1,4,33,2,6,6,"1-TR6","これは長い通りではない。","This isn't a long street."],[148,1,4,33,3,6,6,"1-TR6","これは古い家ですか。","Is this an old house?"],[149,1,4,33,4,6,6,"1-TR6","これらは役に立つ言葉です。","These are useful words."],[150,1,4,33,5,6,6,"1-TR6","これらは美しい写真ではない。","These aren't beautiful pictures."],[151,1,4,33,6,6,6,"1-TR6","これらは国語辞典ですか。","Are these Japanese dictionaries?"],[152,1,4,34,1,7,6,"1-TR6","彼女はとても親切です。","She is very kind."],[153,1,4,34,2,7,6,"1-TR6","彼女は綺麗ではない。","She is not pretty."],[154,1,4,34,3,7,6,"1-TR6","彼女は正直ですか。","Is she honest?"],[155,1,4,34,4,7,6,"1-TR6","彼女は有名です。","She is famous."],[156,1,4,34,5,7,6,"1-TR6","彼女は背が高い。","She is tall."],[157,1,4,34,6,7,7,"1-TR6","彼女は背が高くない。","She isn't tall."],[158,1,4,34,7,7,7,"1-TR6","彼女は背が高いですか。","Is she tall?"],[159,1,4,35,1,5,7,"1-TR6","この少年","this boy"],[160,1,4,35,2,5,7,"1-TR6","これらの少女達","these girls"],[161,1,4,35,3,5,7,"1-TR6","あの鳥","that bird"],[162,1,4,35,4,5,7,"1-TR6","あれらの映画","those movies"],[163,1,4,35,5,5,7,"1-TR6","あれらの建物","those buildings"],[164,1,4,36,1,5,7,"1-TR6","彼は上手に歌う。","He sings well."],[165,1,4,36,2,5,7,"1-TR6","私の母は早起きです。","My mother gets up early."],[166,1,4,36,3,5,7,"1-TR6","彼女は昨日服を買った。","She bought the dress yesterday."],[167,1,4,36,4,5,7,"1-TR6","彼らは私にとても丁寧にお礼を言った。","They thanked me very politely."],[168,1,4,36,5,5,7,"1-TR6","私は時々ブランデーを飲みます。","I sometimes drink brandy."],[169,1,4,37,1,3,7,"1-TR6","彼は若すぎる。","He is too young."],[170,1,4,37,2,3,7,"1-TR6","それは値段が高すぎる。","That's too expensive."],[171,1,4,37,3,3,7,"1-TR6","この上着は私には大きすぎる。","This jacket is too big for me."],[172,1,5,38,1,5,7,"1-TR7","私は車を持っている。それは今、使えます。","I have a car. It is available now."],[173,1,5,38,2,5,7,"1-TR7","私は車を持っている。しかし、それは今、使えません。","I have a car, but it isn't available now."],[174,1,5,38,3,5,7,"1-TR7","私は車を持っている。それは今、使えますか。","I have a car. Is it available now?"],[175,1,5,38,4,5,7,"1-TR7","はい。","Yes, it is."],[176,1,5,38,5,5,7,"1-TR7","私は煙草を吸いすぎる。それは悪い習慣だ。","I smoke too much. It's a bad habit."],[177,1,5,39,1,4,7,"1-TR7","私はケーキを作った。それはおいしかった。","I made a cake. It was good."],[178,1,5,39,2,4,7,"1-TR7","私はケーキを作った。それはおいしくなかった。","I made a cake. It wasn't good."],[179,1,5,39,3,4,7,"1-TR7","私はケーキを作った。それはおいしかったですか。","I made a cake. Was it good?"],[180,1,5,39,4,4,7,"1-TR7","はい。","Yes, it was."],[181,1,5,40,1,4,7,"1-TR7","バスがここにとまります。それは難波に行きます。","The bus stops here. It goes to Numba."],[182,1,5,40,2,4,7,"1-TR7","バスがここにとまります。しかし、それは難波に行きません。","The bus stops here but it doesn't go to Numba."],[183,1,5,40,3,4,8,"1-TR7","バスがここにとまります。それは難波に行きますか。","The bus stops here. Does it go to Numba?"],[184,1,5,40,4,4,8,"1-TR7","いいえ。","No, it doesn't."],[185,1,5,41,1,2,8,"1-TR7","彼女はそのビデオを見たが、そのタイトルを忘れた。","She watched the video, but she forgot its title."],[186,1,5,41,2,2,8,"1-TR7","彼は子犬を買った。その耳は長かった。","He bought a puppy. Its ears were long."],[187,1,5,42,1,3,8,"1-TR7","彼女は長い髪をしている。私はそれが好きだ。","She has long hair. I like it."],[188,1,5,42,2,3,8,"1-TR7","彼は新しいペンを買ったが、それを失くした。","He bought a new pen but he lost it."],[189,1,5,42,3,3,8,"1-TR7","あなたは時間を守らない。私はそれが気に入らない。","You are not punctual. I don't like it."],[190,1,5,43,1,4,8,"1-TR7","私はその薬を飲んだ。それは効いた。","I took the medicine. It worked."],[191,1,5,43,2,4,8,"1-TR7","私はその薬を飲んだ。それは効かなかった。","I took the medicine. It didn't work."],[192,1,5,43,3,4,8,"1-TR7","私はその薬を飲んだ。それは効きましたか。","I took the medicine. Did it work?"],[193,1,5,43,4,4,8,"1-TR7","はい。","Yes it did."],[194,1,5,44,1,6,8,"1-TR7","私は彼の絵が好きだ。それらは値打ちがあります。","I like his paintings. They are valuable."],[195,1,5,44,2,6,8,"1-TR7","私は彼の絵が好きだ。それらは値打ちがありません。","I like his paintings. They aren't valuable."],[196,1,5,44,3,6,8,"1-TR7","私は彼の絵が好きだ。それらは値打ちがありますか。","I like his paintings. Are they valuable?"],[197,1,5,44,4,6,8,"1-TR7","はい。","Yes, they are."],[198,1,5,44,5,6,8,"1-TR7","それらの値段を知っていますか。","Do you know their value?"],[199,1,5,44,6,6,8,"1-TR7","私はそれらをMetropolitan美術館で見た。","I saw them in the Metropolitan Museum."],[200,1,6,45,1,4,8,"1-TR8","私は会合に出席するつもりです。","I am going to attend the meeting."],[201,1,6,45,2,4,8,"1-TR8","彼はその株を買うつもりです。","He is going to buy the stocks."],[202,1,6,45,3,4,8,"1-TR8","彼女は弁護士になるつもりでした。","She was going to be a lawyer."],[203,1,6,45,4,4,8,"1-TR8","Tomはイギリスに行くつもりでした。","Tom was going to England."],[204,1,6,46,1,4,8,"1-TR8","私達は会合に出席するつもりではない。","We aren't going to attend the meeting."],[205,1,6,46,2,4,8,"1-TR8","あなた達はその株を買うつもりではない。","You aren't going to buy the stocks."],[206,1,6,46,3,4,8,"1-TR8","彼女は弁護士になるつもりではなかった。","She wasn't going to be a lawyer."],[207,1,6,46,4,4,8,"1-TR8","彼らはイギリスに行くつもりではなかった。","They weren't going to England."],[208,1,6,47,1,8,9,"1-TR8","彼は会合に出席するつもりですか。","Is he going to attend the meeting?"],[209,1,6,47,2,8,9,"1-TR8","はい。","Yes, he is."],[210,1,6,47,3,8,9,"1-TR8","彼女はその株を買うつもりでしたか。","Was she going to buy the stocks?"],[211,1,6,47,4,8,9,"1-TR8","いいえ。","No, she wasn't."],[212,1,6,47,5,8,9,"1-TR8","Tomは弁護士になるつもりですか。","Is Tom going to be a lawyer?"],[213,1,6,47,6,8,9,"1-TR8","はい。","Yes, he is."],[214,1,6,47,7,8,9,"1-TR8","私達はイギリスに行くつもりでしたか。","Were we going to England?"],[215,1,6,47,8,8,9,"1-TR8","いいえ。","No, we weren't."],[216,1,7,48,1,4,9,"1-TR9","あなたの誕生日はいつですか。","When is your birthday?"],[217,1,7,48,2,4,9,"1-TR9","９月１２日です。","It's September 12."],[218,1,7,48,3,4,9,"1-TR9","この前の会議はいつでしたか。","When was the last meeting?"],[219,1,7,48,4,4,9,"1-TR9","５月１０日でした。","It was May 10."],[220,1,7,49,1,6,9,"1-TR9","あなたはいつ、買い物に行きますか。","When do you go shopping?"],[221,1,7,49,2,6,9,"1-TR9","日曜日に買い物に行きます。","I go shopping on Sunday."],[222,1,7,49,3,6,9,"1-TR9","彼は家をいつ買ったのですか。","When did he buy his house?"],[223,1,7,49,4,6,9,"1-TR9","彼は家を２年前に買いました。","He bought it two years ago."],[224,1,7,49,5,6,9,"1-TR9","あなたは日本をいつ出発するつもりですか。","When are you going to leave Japan?"],[225,1,7,49,6,6,9,"1-TR9","私は日本を来月出発するつもりです。","I'm going to leave Japan next month."],[226,1,8,50,1,6,9,"1-TR10","そのコンサートホールはどこですか。","Where is the concert hall?"],[227,1,8,50,2,6,9,"1-TR10","Grand Hotelのそばです。","It's by the Grand Hotel."],[228,1,8,50,3,6,9,"1-TR10","あなたは今どこにいますか。","Where are you now?"],[229,1,8,50,4,6,9,"1-TR10","私は今バス停にいます。","I'm at the bus stop now."],[230,1,8,50,5,6,9,"1-TR10","私の靴はどこにありますか。","Where are my shoes?"],[231,1,8,50,6,6,9,"1-TR10","下駄箱の中にあります。","They're in the shoe cupboard."],[232,1,8,51,1,6,9,"1-TR10","あなたは、どこに住んでいますか。","Where do you live?"],[233,1,8,51,2,6,9,"1-TR10","私は神戸に住んでいます。","I live in Kobe."],[234,1,8,51,3,6,10,"1-TR10","あなたは、どこでTomに会いましたか。","Where did you meet Tom?"],[235,1,8,51,4,6,10,"1-TR10","私は駅で彼に会いました。","I met him at the station."],[236,1,8,51,5,6,10,"1-TR10","彼女は、どこを旅行するつもりですか。","Where is she going to travel?"],[237,1,8,51,6,6,10,"1-TR10","彼女はSpainを旅行するつもりです。","She is going to travel in Spain."],[238,1,9,52,1,4,10,"1-TR11","彼女は誰ですか。","Who's she?"],[239,1,9,52,2,4,10,"1-TR11","Kateです。","She's Kate."],[240,1,9,52,3,4,10,"1-TR11","彼らは誰ですか。","Who are they?"],[241,1,9,52,4,4,10,"1-TR11","Tomと彼の父親です。","They're Tom and his father."],[242,1,9,53,1,6,10,"1-TR11","あなたの家族の中で誰が車を運転しますか。","Who drives in your family?"],[243,1,9,53,2,6,10,"1-TR11","私がします。","I do."],[244,1,9,53,3,6,10,"1-TR11","誰が窓を壊しましたか。","Who broke the window?"],[245,1,9,53,4,6,10,"1-TR11","Tomが壊しました。","Tom did."],[246,1,9,53,5,6,10,"1-TR11","誰がその会議に出席しますか。","Who is going to attend the meeting?"],[247,1,9,53,6,6,10,"1-TR11","上司と私が出席します。","My boss and I are."],[248,1,9,54,1,4,10,"1-TR11","彼らはそのパーティーで誰に会いましたか。","Who did they meet at the party?"],[249,1,9,54,2,4,10,"1-TR11","彼らはそのパーティーでSmith氏に会いました。","They met Mr. Smith at the party."],[250,1,9,54,3,4,10,"1-TR11","あなたはThe Beatlesの誰が好きですか。","Who do you like in the Beatles?"],[251,1,9,54,4,4,10,"1-TR11","私はJohn Lennonが好きです。","I like John Lennon."],[252,1,9,55,1,6,10,"1-TR11","あなたは普段、誰と昼食をとりますか。","Who do you usually have lunch with?"],[253,1,9,55,2,6,10,"1-TR11","私は普段、同僚と昼食をとります。","I usually have lunch with my colleagues."],[254,1,9,55,3,6,10,"1-TR11","あなたはその会合で誰と友達になりましたか。","Who did you make friends with at the meeting?"],[255,1,9,55,4,6,10,"1-TR11","私はその会合でTomとKateと友達になりました。","I made friends with Tom and Kate at the meeting."],[256,1,9,55,5,6,10,"1-TR11","彼女は、誰と旅行に行きますか。","Who is she going to travel with?"],[257,1,9,55,6,6,10,"1-TR11","彼女の夫と旅行に行きます。","She's going to travel with her husband."],[258,1,9,56,1,8,10,"1-TR11","これは誰のペンですか。","Whose pen is this?"],[259,1,9,56,2,8,10,"1-TR11","私のです。","It's mine."],[260,1,9,56,3,8,11,"1-TR11","これは誰の眼鏡ですか。","Whose glasses are these?"],[261,1,9,56,4,8,11,"1-TR11","彼のです。","They are his."],[262,1,9,56,5,8,11,"1-TR11","これは誰の手袋ですか。","Whose gloves are these?"],[263,1,9,56,6,8,11,"1-TR11","彼女のです。","They are hers."],[264,1,9,56,7,8,11,"1-TR11","これは誰のはさみですか。","Whose scissors are these?"],[265,1,9,56,8,8,11,"1-TR11","Tomのです。","They are Tom's."],[266,1,9,57,1,6,11,"1-TR11","あなたは誰の曲が好きですか。","Whose music do you like?"],[267,1,9,57,2,6,11,"1-TR11","宇多田ヒカルの曲が好きです。","I like Hikaru Utada's."],[268,1,9,57,3,6,11,"1-TR11","彼は誰のノートを写したのですか。","Whose notebook did he copy?"],[269,1,9,57,4,6,11,"1-TR11","彼は私のを写しました。","He copied mine."],[270,1,9,57,5,6,11,"1-TR11","あなたは誰の車を借りるつもりですか。","Whose car are you going to borrow?"],[271,1,9,57,6,6,11,"1-TR11","私はSmith氏の車を借りるつもりです。","I'm going to borrow Mr. Smith's."],[272,1,10,58,1,6,11,"1-TR12","これは何ですか。","What's this?"],[273,1,10,58,2,6,11,"1-TR12","モバイルコンピュータです。","It's a mobile computer."],[274,1,10,58,3,6,11,"1-TR12","あなたの電話番号は何番ですか。","What's your phone number?"],[275,1,10,58,4,6,11,"1-TR12","06-6347-7117です。","It's 06-6347-7117."],[276,1,10,58,5,6,11,"1-TR12","彼の趣味は何ですか。","What are his hobbies?"],[277,1,10,58,6,6,11,"1-TR12","彼はスキーと読書が好きです。","He likes skiing and reading."],[278,1,10,59,1,6,11,"1-TR12","あなたの職業は何ですか。","What do you do?"],[279,1,10,59,2,6,11,"1-TR12","私は客室乗務員です。","I'm a flight attendant."],[280,1,10,59,3,6,11,"1-TR12","あなたは、お昼に何を食べましたか。","What did you eat for lunch?"],[281,1,10,59,4,6,11,"1-TR12","私は、お昼にハンバーガーを食べました。","I ate hamburgers for lunch."],[282,1,10,59,5,6,11,"1-TR12","彼女は大学で何を勉強するつもりですか。","What is she going to study at college?"],[283,1,10,59,6,6,11,"1-TR12","彼女は大学で文学を勉強するつもりです。","She is going to study literature at college."],[284,1,10,60,1,4,11,"1-TR12","Tomはどこの会社で働いていますか。","What company does Tom work for?"],[285,1,10,60,2,4,11,"1-TR12","彼はＫＥＣで働いています。","He works for KEC."],[286,1,10,60,3,4,12,"1-TR12","あなたはどんなスポーツが好きですか。","What sport do you like?"],[287,1,10,60,4,4,12,"1-TR12","私は水泳が好きです。","I like swimming."],[288,1,10,61,1,6,12,"1-TR12","今何時ですか。","What time is it now?"],[289,1,10,61,2,6,12,"1-TR12","１２時３０分です。","It's 12:30."],[290,1,10,61,3,6,12,"1-TR12","彼らは今日何時に家に帰りましたか。","What time did they come home today?"],[291,1,10,61,4,6,12,"1-TR12","彼らは今日１０時に家に帰りました。","They came home at ten today."],[292,1,10,61,5,6,12,"1-TR12","あなたは何時にここを出発するつもりですか。","What time are you going to leave here?"],[293,1,10,61,6,6,12,"1-TR12","私は１０時１５分にここを出発するつもりです。","I'm going to leave here at 10:15."],[294,1,10,62,1,4,12,"1-TR12","あなたは普段どんな本を読みますか。","What kind of books do you usually read?"],[295,1,10,62,2,4,12,"1-TR12","私は普段、恋愛小説を読みます。","I usually read love stories."],[296,1,10,62,3,4,12,"1-TR12","彼はどんな車を買うつもりですか。","What kind of car is he going to buy?"],[297,1,10,62,4,4,12,"1-TR12","彼はハイブリッド・カーを買うつもりです。","He is going to buy a hybrid car."],[298,1,11,63,1,4,12,"1-TR13","どちらが、あなたのですか。","Which is yours?"],[299,1,11,63,2,4,12,"1-TR13","これが私のです。","This is mine."],[300,1,11,63,3,4,12,"1-TR13","彼のカメラは、どちらですか。","Which is his camera?"],[301,1,11,63,4,4,12,"1-TR13","あれが彼のです。","That's his."],[302,1,11,64,1,4,12,"1-TR13","彼女は法律と経済のどちらを専攻していますか。","Which does she major in, law or economics?"],[303,1,11,64,2,4,12,"1-TR13","彼女は法律を専攻しています。","She majors in law."],[304,1,11,64,3,4,12,"1-TR13","あなたはビデオとＤＶＤのどちらを買ったのですか。","Which did you buy, a video or a DVD?"],[305,1,11,64,4,4,12,"1-TR13","私はＤＶＤを買いました。","I bought a DVD."],[306,1,11,65,1,4,12,"1-TR13","どちらのカメラが彼のですか。","Which camera is his?"],[307,1,11,65,2,4,12,"1-TR13","大きい方です。","The bigger one."],[308,1,11,65,3,4,12,"1-TR13","どちらの色があなたは好きですか。","Which color do you like?"],[309,1,11,65,4,4,12,"1-TR13","水色が好きです。","I like light blue."],[310,1,11,66,1,4,12,"1-TR13","あなたはコーヒーと紅茶のどちらの方が好きですか。","Which do you like better, coffee or tea?"],[311,1,11,66,2,4,12,"1-TR13","私はコーヒーの方が好きです。","I like coffee better."],[312,1,11,66,3,4,13,"1-TR13","Tomは、英語と数学のどちらの方が好きでしたか。","Which did Tom like better, English or math?"],[313,1,11,66,4,4,13,"1-TR13","彼は、数学の方が好きでした。","He liked math better."],[314,1,11,67,1,4,13,"1-TR13","あなたは、どの季節が一番好きですか。","Which season do you like best?"],[315,1,11,67,2,4,13,"1-TR13","私は春が一番好きです。","I like spring best."],[316,1,11,67,3,4,13,"1-TR13","あなたは、何色が一番好きですか。","What color do you like best?"],[317,1,11,67,4,4,13,"1-TR13","私は青が一番好きです。","I like blue best."],[318,1,12,68,1,6,13,"1-TR14","お元気ですか。","How are you?"],[319,1,12,68,2,6,13,"1-TR14","はい、お陰様で。","I'm fine, thank you."],[320,1,12,68,3,6,13,"1-TR14","おじいさんは、いかがなさっていますか。","How is your grandfather?"],[321,1,12,68,4,6,13,"1-TR14","具合が良くありません。","He's not well."],[322,1,12,68,5,6,13,"1-TR14","試験は、どうでしたか。","How was your exam?"],[323,1,12,68,6,6,13,"1-TR14","まあまあでした。","So so."],[324,1,12,69,1,10,13,"1-TR14","あなたはどのように、そのお寺へ行きましたか。","How did you go to the temple?"],[325,1,12,69,2,10,13,"1-TR14","私はそのお寺へ車でいきました。","I went to the temple by car."],[326,1,12,69,3,10,13,"1-TR14","彼らはどのように取引するつもりですか。","How are they going to do business?"],[327,1,12,69,4,10,13,"1-TR14","わかりません。","I have no idea."],[328,1,12,69,5,10,13,"1-TR14","あなたの名前はどう綴りますか。","How do you spell your name?"],[329,1,12,69,6,10,13,"1-TR14","K-Y-O-K-O H-A-G-I-W-A-R-Aです。","K-Y-O-K-O H-A-G-I-W-A-R-A"],[330,1,12,69,7,10,13,"1-TR14","和食はいかがですか。","How do you like Japanese food?"],[331,1,12,69,8,10,13,"1-TR14","大好きです。","I love it."],[332,1,12,69,9,10,13,"1-TR14","ご気分はいかがですか。","How do you feel?"],[333,1,12,69,10,10,13,"1-TR14","よくなりました。ありがとう。","I feel better. Thank you."],[334,1,12,70,1,8,13,"1-TR14","あなたは何才ですか。","How old are you?"],[335,1,12,70,2,8,13,"1-TR14","私は３０才です。","I'm thirty years old."],[336,1,12,70,3,8,13,"1-TR14","あなたのお兄さんの身長はどのくらいですか。","How tall is your brother?"],[337,1,12,70,4,8,13,"1-TR14","178センチです。","He's 178 centimeters tall."],[338,1,12,70,5,8,14,"1-TR14","雪はどれくらい積もっていますか。","How deep is the snow?"],[339,1,12,70,6,8,14,"1-TR14","約２メートルです。","It's about 2 meters deep."],[340,1,12,70,7,8,14,"1-TR14","富士山の高さはどのくらいですか。","How high is Mt. Fuji?"],[341,1,12,70,8,8,14,"1-TR14","3,776メートルです。","It's 3,776 meters high."],[342,1,12,71,1,8,14,"1-TR14","あなたには何人の兄弟がいますか。","How many brothers or sisters do you have?"],[343,1,12,71,2,8,14,"1-TR14","私には兄１人と２人の姉妹がいます。","I have a brother and two sisters."],[344,1,12,71,3,8,14,"1-TR14","あなたには何人の兄弟がいますか。","How many brothers or sisters do you have?"],[345,1,12,71,4,8,14,"1-TR14","私には兄弟はいません。","I don't have any."],[346,1,12,71,5,8,14,"1-TR14","あなたは先月、何冊の本を読みましたか。","How many books did you read last month?"],[347,1,12,71,6,8,14,"1-TR14","私は先月２冊の本を読みました。","I read two books last month."],[348,1,12,71,7,8,14,"1-TR14","Tomは、何ヶ国まわるつもりですか。","How many countries is Tom going to visit?"],[349,1,12,71,8,8,14,"1-TR14","彼は、７ヶ国まわるつもりです。","He is going to visit seven countries."],[350,1,12,72,1,4,14,"1-TR15","あなたの家には部屋がいくつありますか。","How many rooms are there in your house?"],[351,1,12,72,2,4,14,"1-TR15","私の家には４つ部屋があります。","There are four rooms in my house."],[352,1,12,72,3,4,14,"1-TR15","そのパーティーに何人、出席しましたか。","How many people were there at the party?"],[353,1,12,72,4,4,14,"1-TR15","そのパーティーに約５０人出席しました。","There were about fifty people at the party."],[354,1,12,73,1,4,14,"1-TR15","これはいくらですか。","How much is this?"],[355,1,12,73,2,4,14,"1-TR15","１５ドル５０セントです。","It's $ 15.50."],[356,1,12,73,3,4,14,"1-TR15","あなたの家はいくらかかりましたか。","How much money did your house cost?"],[357,1,12,73,4,4,14,"1-TR15","724,000ドルかかりました。","It cost 724,000 dollars."],[358,1,12,74,1,6,14,"1-TR15","この橋はどのくらいの長さですか。","How long is this bridge?"],[359,1,12,74,2,6,14,"1-TR15","123メートルです。","It's 123 meters long."],[360,1,12,74,3,6,14,"1-TR15","あなたは毎日どのくらい働きますか。","How long do you work every day?"],[361,1,12,74,4,6,14,"1-TR15","私は毎日８時間働きます。","I work for eight hours every day."],[362,1,12,74,5,6,14,"1-TR15","あなたはそこにどのくらい居るつもりですか。","How long are you going to stay there?"],[363,1,12,74,6,6,14,"1-TR15","私はそこに５日間居るつもりです。","I am going to stay there for five days."],[364,1,12,75,1,4,15,"1-TR15","あなたは、どのくらい頻繁に旅行をしますか。","How often do you travel?"],[365,1,12,75,2,4,15,"1-TR15","私は年に２度旅行をします。","I travel twice a year."],[366,1,12,75,3,4,15,"1-TR15","バスはどのくらいの間隔で走っていますか。","How often does the bus run?"],[367,1,12,75,4,4,15,"1-TR15","バスは１０分おきに走っています。","The bus runs every ten minutes."],[368,1,12,76,1,3,15,"1-TR15","あなたはどうですか。","How about you?"],[369,1,12,76,2,3,15,"1-TR15","コーヒーはいかがですか。","How about coffee?"],[370,1,12,76,3,3,15,"1-TR15","金曜日はどうですか。","How about Friday?"],[371,1,13,77,1,4,15,"1-TR16","あなたは、なぜ、そんなに喜んでいるのですか。","Why are you so happy?"],[372,1,13,77,2,4,15,"1-TR16","なぜなら私は試験に合格したからです。","Because I passed the exam."],[373,1,13,77,3,4,15,"1-TR16","彼は、なぜ遅れたのですか。","Why was he late?"],[374,1,13,77,4,4,15,"1-TR16","なぜなら渋滞していたからです。","Because there was a traffic jam."],[375,1,13,78,1,8,15,"1-TR16","彼らは、なぜ英語を勉強するのですか。","Why do they study English?"],[376,1,13,78,2,8,15,"1-TR16","なぜなら彼らは仕事に英語が必要だからです。","Because they need English for business."],[377,1,13,78,3,8,15,"1-TR16","あなたは、なぜ彼と喧嘩したのですか。","Why did you have a quarrel with him?"],[378,1,13,78,4,8,15,"1-TR16","なぜなら彼は私をだましたからです。","Because he deceived me."],[379,1,13,78,5,8,15,"1-TR16","彼女は、なぜ会社を辞めたのですか。","Why did she leave the company?"],[380,1,13,78,6,8,15,"1-TR16","なぜならその仕事があまり好きではなかったからです。","Because she didn't like the job so much."],[381,1,13,78,7,8,15,"1-TR16","あなたは、なぜ彼をクビにするのですか。","Why are you going to fire him?"],[382,1,13,78,8,8,15,"1-TR16","なぜなら彼は全然勤勉ではないからです。","Because he isn't diligent at all."],[383,1,13,79,1,3,15,"1-TR16","仲間に入りませんか。","Why don't you join us?"],[384,1,13,79,2,3,15,"1-TR16","野菜を食べられてはいかがですか。","Why don't you eat your vegetables?"],[385,1,13,79,3,3,15,"1-TR16","辞書を引いたらどうですか。","Why don't you refer to your dictionary?"],[386,1,13,80,1,2,15,"1-TR16","北浜で会いましょう。","Why don't we meet in Kitahama?"],[387,1,13,80,2,2,15,"1-TR16","ゴルフをしましょう。","Why don't we play golf?"],[388,1,14,81,1,4,16,"1-TR17","あなたはAmericaのどこの出身ですか。","Where in America are you from?"],[389,1,14,81,2,4,16,"1-TR17","私はSan Francisco出身です。","I'm from San Francisco."],[390,1,14,81,3,4,16,"1-TR17","彼女はAustraliaのどこで英語を勉強しましたか。","Where in Australia did she study English?"],[391,1,14,81,4,4,16,"1-TR17","彼女はSydneyで英語を勉強しました。","She studied English in Sydney."],[392,1,14,82,1,4,16,"1-TR17","あなたはCanadaのどの辺へ行きますか。","Which part of Canada are you going to?"],[393,1,14,82,2,4,16,"1-TR17","私はMontrealへ行きます。","I'm going to Montreal."],[394,1,14,82,3,4,16,"1-TR17","彼はその本のどの部分を読みましたか。","Which part of the book did he read?"],[395,1,14,82,4,4,16,"1-TR17","彼は第二章を読みました。","He read chapter 2."],[396,1,14,83,1,4,16,"1-TR17","この前彼と会ったのはどこですか。","Where did you see him last?"],[397,1,14,83,2,4,16,"1-TR17","彼とはニューヨークでこの前会いました。","I saw him last in New York."],[398,1,14,83,3,4,16,"1-TR17","あなたは前回いつゴルフをしましたか。","When did you play golf last?"],[399,1,14,83,4,4,16,"1-TR17","私は３ヵ月前にゴルフをしました。","I played golf three months ago."],[400,1,15,84,1,5,16,"1-TR18","私はこの９月で２９才になる。","I'll be twenty-nine this September."],[401,1,15,84,2,5,16,"1-TR18","彼は同じ間違いをしないでしょう。","He won't make the same mistake."],[402,1,15,84,3,5,16,"1-TR18","私が電話に出ましょう。","I'll answer the phone."],[403,1,15,84,4,5,16,"1-TR18","あなたは明日ここに来るつもりですか。","Will you come here tomorrow?"],[404,1,15,84,5,5,16,"1-TR18","はい。","Yes, I will."],[405,1,15,85,1,7,16,"1-TR18","今度の金曜日はいかがですか。","How about next Friday?"],[406,1,15,85,2,7,16,"1-TR18","それで結構です。","That would be fine."],[407,1,15,85,3,7,16,"1-TR18","明日お手伝いします。","I will help you tomorrow."],[408,1,15,85,4,7,16,"1-TR18","それは助かります。ありがとう。","That would be great. Thanks."],[409,1,15,85,5,7,16,"1-TR18","私の家はとても小さいんです。あなたには信じられないでしょうよ。","My house is very small. You wouldn't believe it."],[410,1,15,85,6,7,16,"1-TR18","そちらは少し高いのですが。それでよろしいですか。","That is a little expensive. Would that be all right?"],[411,1,15,85,7,7,16,"1-TR18","はい、それをいただきます。","Yes, I'll take it."],[412,1,15,86,1,9,16,"1-TR18","私は英語を少し話せます。","I can speak English a little."],[413,1,15,86,2,9,17,"1-TR18","私は明日そのパーティーに出席できます。","I can attend the party tomorrow."],[414,1,15,86,3,9,17,"1-TR18","彼はうまく踊れません。","He can't dance well."],[415,1,15,86,4,9,17,"1-TR18","来週の月曜午前７時にここに来ることができますか。","Can you come here at 7:00 a.m. next Monday?"],[416,1,15,86,5,9,17,"1-TR18","はい。","Yes, I can."],[417,1,15,86,6,9,17,"1-TR18","私と一緒に来てもいいですよ。","You can come with me."],[418,1,15,86,7,9,17,"1-TR18","私達はここで煙草を吸えない。","We can't smoke here."],[419,1,15,86,8,9,17,"1-TR18","この本、借りてもいいですか。もちろん、いいですよ。","Can I borrow this book? Sure, you can."],[420,1,15,86,9,9,17,"1-TR18","この本、借りてもいいですか。ごめんなさい、だめなんです。","Can I borrow this book? I'm sorry, you can't."],[421,1,15,87,1,4,17,"1-TR18","私はその頃、長距離を泳ぐことができた。","I could swim a long way at that time."],[422,1,15,87,2,4,17,"1-TR18","彼女はゲームに勝てなかった。","She couldn't win the game."],[423,1,15,87,3,4,17,"1-TR18","彼らはその話を理解できましたか。","Could they understand the story?"],[424,1,15,87,4,4,17,"1-TR18","いいえ。","No, they couldn't."],[425,1,16,88,1,9,17,"1-TR19","質問してもよろしいですか。","May I ask you a question?"],[426,1,16,88,2,9,17,"1-TR19","はい、何ですか。","Yes, what is it?"],[427,1,16,88,3,9,17,"1-TR19","あなたのペンを使ってもいいですか。","May I use your pen?"],[428,1,16,88,4,9,17,"1-TR19","もちろん、どうぞ。","Sure, go ahead."],[429,1,16,88,5,9,17,"1-TR19","明日休みを取ってもいいでしょうか。","May I take a day off tomorrow?"],[430,1,16,88,6,9,17,"1-TR19","申し訳ないですが、できません。","I'm afraid, you can't."],[431,1,16,88,7,9,17,"1-TR19","それは本当なのかもしれない。","It may be true."],[432,1,16,88,8,9,17,"1-TR19","彼は今家にいないかもしれない。","He may not be at home now."],[433,1,16,88,9,9,17,"1-TR19","あなたが正しいのかもしれない。","You might be right."],[434,1,16,89,1,3,17,"1-TR19","彼らは３日以内にその仕事を終えなければならない。","They must finish the job within three days."],[435,1,16,89,2,3,17,"1-TR19","私はもう行かなくてはいけません。","I must go now."],[436,1,16,89,3,3,17,"1-TR19","おまえはあの男と付き合ってはだめだ。","You mustn't go out with that guy."],[437,1,16,90,1,3,17,"1-TR19","あなたは辞書を使った方がいいですよ。","You should use a dictionary."],[438,1,16,90,2,3,17,"1-TR19","彼はあんな風に振る舞うべきではない。","He shouldn't behave like that."],[439,1,16,90,3,3,17,"1-TR19","上着とネクタイは必要ですか。","Should I wear a jacket and a tie?"],[440,1,17,91,1,3,18,"1-TR20","私の宿題を手伝ってくれませんか。","Will you help me with my assignment?"],[441,1,17,91,2,3,18,"1-TR20","駅までの道を教えてくださいませんか。","Could you show me the way to the station?"],[442,1,17,91,3,3,18,"1-TR20","大きな声で話してくださいませんか。","Would you speak in a loud voice?"],[443,1,17,92,1,6,18,"1-TR20","紅茶をおいれしましょうか。","Shall I make tea?"],[444,1,17,92,2,6,18,"1-TR20","はい、お願いします。","Yes, please."],[445,1,17,92,3,6,18,"1-TR20","彼に電話をしましょうか。","Shall I give him a call?"],[446,1,17,92,4,6,18,"1-TR20","いいえ、結構です。","No, thank you."],[447,1,17,92,5,6,18,"1-TR20","スーツケースをひとつお持ちしましょうか。","Shall I carry one of your suitcases?"],[448,1,17,92,6,6,18,"1-TR20","はい、お願いします。","Yes, please."],[449,1,17,93,1,3,18,"1-TR20","始めましょうか。","Shall we start?"],[450,1,17,93,2,3,18,"1-TR20","新しい計画を立てましょうか。","Shall we make a new plan?"],[451,1,17,93,3,3,18,"1-TR20","北浜で会いましょうよ。","Let's meet in Kitahama, shall we?"],[452,1,18,94,1,6,18,"1-TR21","チーズバーガーとフライドポテトをお願いします。","I would like a cheeseburger and French fries."],[453,1,18,94,2,6,18,"1-TR21","コーヒーはいかがですか。","Would you like some coffee?"],[454,1,18,94,3,6,18,"1-TR21","はい、お願いします。","Yes, please."],[455,1,18,94,4,6,18,"1-TR21","早くお目にかかりたいと思います。","I would like to meet you soon."],[456,1,18,94,5,6,18,"1-TR21","パーマをかけたいのですが。","I would like to have a perm."],[457,1,18,94,6,6,18,"1-TR21","私はこの本を読みたい。","I want to read this book."],[458,1,18,95,1,11,18,"1-TR21","私はいつ帰宅できるのでしょうか。","When can I go home?"],[459,1,18,95,2,11,18,"1-TR21","私はどこで切符を手に入れられますか。","Where can I getａticket?"],[460,1,18,95,3,11,18,"1-TR21","私はどのバスに乗るべきでしょうか。","Which bus should I take?"],[461,1,18,95,4,11,18,"1-TR21","財布が見つからない。どうすればいいのだ。","I can't find my wallet. What should I do?"],[462,1,18,95,5,11,18,"1-TR21","どうやってそこへ行けばいいのですか。","How should I get there?"],[463,1,18,95,6,11,18,"1-TR21","あなたは誰の家を訪問するつもりですか。","Whose house will you visit?"],[464,1,18,95,7,11,18,"1-TR21","あなたは明日何をしますか。","What will you do tomorrow?"],[465,1,18,95,8,11,19,"1-TR21","あなたはなぜこの会社で働きたいと思うのですか。","Why would you like to work for this company?"],[466,1,18,95,9,11,19,"1-TR21","あなたは休暇をどう過ごしたいと思いますか。","How would you like to spend your vacation?"],[467,1,18,95,10,11,19,"1-TR21","何をお飲みになりたいですか。","What would you like to drink?"],[468,1,18,95,11,11,19,"1-TR21","コーヒーと紅茶のどちらがよろしいですか。","Which would you like, coffee or tea?"],[469,1,19,96,1,4,19,"1-TR22","私はこの本を読みたい。","I want to read this book."],[470,1,19,96,2,4,19,"1-TR22","彼はその結果を知りたがっている。","He wants to know the result."],[471,1,19,96,3,4,19,"1-TR22","私はジャーナリストになりたかった。","I wanted to be a journalist."],[472,1,19,96,4,4,19,"1-TR22","彼はお金持ちになりたかった。","He wanted to be rich."],[473,1,19,97,1,4,19,"1-TR22","彼はこの本を読みたくない。","He doesn't want to read this book."],[474,1,19,97,2,4,19,"1-TR22","私はその結果を知りたくない。","I don't want to know the result."],[475,1,19,97,3,4,19,"1-TR22","私はジャーナリストになりたくなかった。","I didn't want to be a journalist."],[476,1,19,97,4,4,19,"1-TR22","彼はお金持ちになりたがらなかった。","He didn't want to be rich."],[477,1,19,98,1,8,19,"1-TR22","あなたはこの本を読みたいですか。","Do you want to read this book?"],[478,1,19,98,2,8,19,"1-TR22","はい。","Yes, I do."],[479,1,19,98,3,8,19,"1-TR22","彼はその結果を知りたがっていますか。","Does he want to know the result?"],[480,1,19,98,4,8,19,"1-TR22","いいえ。","No, he doesn't."],[481,1,19,98,5,8,19,"1-TR22","あなたはジャーナリストになりたかったですか。","Did you want to be a journalist?"],[482,1,19,98,6,8,19,"1-TR22","はい。","Yes, I did."],[483,1,19,98,7,8,19,"1-TR22","彼はお金持ちになりたがっていましたか。","Did he want to be rich?"],[484,1,19,98,8,8,19,"1-TR22","いいえ。","No, he didn't."],[485,1,19,99,1,6,19,"1-TR22","あなたはいつ結婚したいですか。","When do you want to get married?"],[486,1,19,99,2,6,19,"1-TR22","彼はどこに行きたがっていましたか。","Where did he want to go?"],[487,1,19,99,3,6,19,"1-TR22","あなたは誰と話がしたいのですか。","Who do you want to talk to?"],[488,1,19,99,4,6,19,"1-TR22","彼女は何を食べたがっていますか。","What does she want to eat?"],[489,1,19,99,5,6,19,"1-TR22","彼らはなぜ国を出たがっているのですか。","Why do they want to leave their country?"],[490,1,19,99,6,6,19,"1-TR22","あなたは何人子供が欲しいですか。","How many kids do you want to have?"],[491,1,19,100,1,4,20,"1-TR22","私はあなたにこの手紙をタイプしてもらいたい。","I want you to type this letter."],[492,1,19,100,2,4,20,"1-TR22","私の両親は私を外国へ行かせたくない。","My parents don't want me to go abroad."],[493,1,19,100,3,4,20,"1-TR22","あなたは彼にその仕事をしてもらいたいですか。","Do you want him to do the job?"],[494,1,19,100,4,4,20,"1-TR22","紅茶を入れましょうか。","Do you want me to make tea?"],[495,1,20,101,1,4,20,"1-TR23","私は毎日６時に起きなければならない。","I have to get up at six every day."],[496,1,20,101,2,4,20,"1-TR23","彼女は来週の日曜日に働かなければならない。","She has to work next Sunday."],[497,1,20,101,3,4,20,"1-TR23","私は彼を招待しなければならなかった。","I had to invite him."],[498,1,20,101,4,4,20,"1-TR23","彼女はここにいなければならなかった。","She had to be here."],[499,1,20,102,1,8,20,"1-TR23","あなたは毎日６時に起きなければなりませんか。","Do you have to get up at six everyday?"],[500,1,20,102,2,8,20,"1-TR23","はい。","Yes, I do."],[501,1,20,102,3,8,20,"1-TR23","彼女は先週の日曜日に働かなければなりませんでしたか。","Did she have to work last Sunday?"],[502,1,20,102,4,8,20,"1-TR23","いいえ。","No, she didn't."],[503,1,20,102,5,8,20,"1-TR23","あなたは彼を招待しなければなりませんか。","Do you have to invite him?"],[504,1,20,102,6,8,20,"1-TR23","はい。","Yes, I do."],[505,1,20,102,7,8,20,"1-TR23","彼女はここにいなければなりませんでしたか。","Did she have to be here?"],[506,1,20,102,8,8,20,"1-TR23","いいえ。","No, she didn't."],[507,1,20,103,1,4,20,"1-TR23","彼女は毎日６時に起きる必要はなかった。","She didn't have to get up at six every day."],[508,1,20,103,2,4,20,"1-TR23","私は来週の日曜日に働く必要はない。","I don't have to work next Sunday."],[509,1,20,103,3,4,20,"1-TR23","彼女は彼を招待する必要はない。","She doesn't have to invite him."],[510,1,20,103,4,4,20,"1-TR23","私はここにいる必要はなかった。","I didn't have to be here."],[511,1,20,104,1,6,20,"1-TR23","あなたはいつその試験を受けなければなりませんか。","When do you have to take the exam?"],[512,1,20,104,2,6,20,"1-TR23","彼はどこにその書類を提出しなければならなかったのですか。","Where did he have to hand in the papers?"],[513,1,20,104,3,6,20,"1-TR23","彼女は誰とその仕事をしなければならないのですか。","Who does she have to do the job with?"],[514,1,20,104,4,6,20,"1-TR23","私はどのようなスピーチをしなければならないのですか。","What kind of speech do I have to make?"],[515,1,20,104,5,6,20,"1-TR23","彼はなぜ、そうしなければならなかったのですか。","Why did he have to do so?"],[516,1,20,104,6,6,20,"1-TR23","あなたはどのくらいの頻度で部屋を掃除しなければならないのですか。","How often do you have to clean the room?"],[517,2,21,105,1,4,21,"2-TR1","Mikeは私に手紙を送らなかった。","Mike didn't send me a letter."],[518,2,21,105,2,4,21,"2-TR1","私は彼女にノートを見せるつもりです。","I'm going to show her my notebook."],[519,2,21,105,3,4,21,"2-TR1","一杯おごりましょうか。","Can I buy you a drink?"],[520,2,21,105,4,4,21,"2-TR1","私は彼に質問した。","I asked him a question."],[521,2,21,106,1,8,21,"2-TR1","あなたはいつ私にそのビデオテープを持ってくるつもりですか。","When are you going to bring me the videotape?"],[522,2,21,106,2,8,21,"2-TR1","彼はどこで彼女にそのハンドバックを買ってあげたのですか。","Where did he buy her the purse?"],[523,2,21,106,3,8,21,"2-TR1","彼女は、なぜ私に家を売りたがるのですか。","Why does she want to sell me her house?"],[524,2,21,106,4,8,21,"2-TR1","あなたは、どうやって彼女にお金を支払うつもりですか。","How are you going to pay her the money?"],[525,2,21,106,5,8,21,"2-TR1","誰があなたにその話をしましたか。","Who told you that story?"],[526,2,21,106,6,8,21,"2-TR1","誰があなたにそのネクタイをくれたのですか。","Who gave you that tie?"],[527,2,21,106,7,8,21,"2-TR1","あなたは彼に何を言いましたか。","What did you tell him?"],[528,2,21,106,8,8,21,"2-TR1","彼は彼女にどの教科を教えていますか。","Which subject does he teach her?"],[529,2,22,107,1,6,21,"2-TR2","聞きなさい。","Listen"],[530,2,22,107,2,6,21,"2-TR2","急ぎなさい。","Hurry up"],[531,2,22,107,3,6,21,"2-TR2","窓を開けなさい。","Open the window."],[532,2,22,107,4,6,21,"2-TR2","英語を話しなさい。","Speak English."],[533,2,22,107,5,6,21,"2-TR2","コーヒーをくれ。","Give me some coffee."],[534,2,22,107,6,6,21,"2-TR2","塩を取ってくれ。","Pass me the salt."],[535,2,22,108,1,4,21,"2-TR2","静かにしなさい。","Be quiet."],[536,2,22,108,2,4,21,"2-TR2","気を付けなさい。","Be careful."],[537,2,22,108,3,4,21,"2-TR2","彼に厳しくしなさい。","Be strict with him."],[538,2,22,108,4,4,21,"2-TR2","皆に親切にしなさい。","Be kind to everyone."],[539,2,22,109,1,4,21,"2-TR2","それに手を触れるな。","Don't touch it."],[540,2,22,109,2,4,21,"2-TR2","食べすぎるな。","Don't eat too much."],[541,2,22,109,3,4,21,"2-TR2","遅れるな。","Don't be late."],[542,2,22,109,4,4,22,"2-TR2","わがままを言うな。","Don't be selfish."],[543,2,22,110,1,3,22,"2-TR2","急いで下さい。","Please hurry up."],[544,2,22,110,2,3,22,"2-TR2","静かにして下さい。","Please be quiet."],[545,2,22,110,3,3,22,"2-TR2","それに手を触れないで下さい。","Please don't touch it."],[546,2,22,111,1,6,22,"2-TR2","その事について話しましょう。","Let's talk about the matter."],[547,2,22,111,2,6,22,"2-TR2","はい、そうしましょう。","Yes, let's."],[548,2,22,111,3,6,22,"2-TR2","タクシーに乗りましょう。","Let's take a taxi."],[549,2,22,111,4,6,22,"2-TR2","いいえ、やめておきましょう。","No, let's not."],[550,2,22,111,5,6,22,"2-TR2","彼にプレゼントを買いましょう。","Let's buy him a present."],[551,2,22,111,6,6,22,"2-TR2","北浜で会おうよ。","Let's meet in Kitahama, shall we?"],[552,2,22,112,1,4,22,"2-TR2","自己紹介させて下さい。","Let me introduce myself."],[553,2,22,112,2,4,22,"2-TR2","これをまず片づけさせて下さい。","Let me finish this first."],[554,2,22,112,3,4,22,"2-TR2","そのことについて、しばらく考えさせて下さい。","Let me think about it for a while."],[555,2,22,112,4,4,22,"2-TR2","あなたのメールアドレスをお知らせ下さい。","Let me know your e-mail address."],[556,2,23,113,1,4,22,"2-TR3","私は今、会社で仕事をしています。","I'm working in the office now."],[557,2,23,113,2,4,22,"2-TR3","あなたは今、手紙を書いています。","You're writing a letter now."],[558,2,23,113,3,4,22,"2-TR3","私たちは今、泳いでいます。","We're swimming now."],[559,2,23,113,4,4,22,"2-TR3","その機械は今、動いています。","The machine is running now."],[560,2,23,114,1,4,22,"2-TR3","彼らは今、会社で仕事をしていません。","They're not working in the office now."],[561,2,23,114,2,4,22,"2-TR3","彼は今、手紙を書いていません。","He's not writing a letter now."],[562,2,23,114,3,4,22,"2-TR3","彼女は今、泳いでいません。","She's not swimming now."],[563,2,23,114,4,4,22,"2-TR3","それは今、動いていません。","It's not running now."],[564,2,23,115,1,8,22,"2-TR3","彼女は今、会社で仕事をしていますか。","Is she working in the office now?"],[565,2,23,115,2,8,22,"2-TR3","はい。","Yes, she is."],[566,2,23,115,3,8,22,"2-TR3","Tomは今、手紙を書いていますか。","Is Tom writing a letter now?"],[567,2,23,115,4,8,22,"2-TR3","いいえ。","No, he isn't."],[568,2,23,115,5,8,23,"2-TR3","あなたは今、泳いでいますか。","Are you swimming now?"],[569,2,23,115,6,8,23,"2-TR3","はい。","Yes I am."],[570,2,23,115,7,8,23,"2-TR3","その機械は今、動いていますか。","Is the machine running now?"],[571,2,23,115,8,8,23,"2-TR3","いいえ。","No, it isn't."],[572,2,23,116,1,4,23,"2-TR3","私はその時Smith氏と話していました。","I was talking to Mr. Smith then."],[573,2,23,116,2,4,23,"2-TR3","彼はその時、ケーキを作っていました。","He was making a cake then."],[574,2,23,116,3,4,23,"2-TR3","彼女はその時、テーブルについていました。","She was sitting at the table then."],[575,2,23,116,4,4,23,"2-TR3","その鳥は、その時鳴いていました。","The bird was singing then."],[576,2,23,117,1,4,23,"2-TR3","Tomはその時Smith氏と話していませんでした。","Tom wasn't talking to Mr. Smith then."],[577,2,23,117,2,4,23,"2-TR3","私たちはその時ケーキを作っていませんでした。","We weren't making a cake then."],[578,2,23,117,3,4,23,"2-TR3","彼女はその時テーブルについていませんでした。","She wasn't sitting at the table then."],[579,2,23,117,4,4,23,"2-TR3","その鳥は、その時鳴いていませんでした。","The bird wasn't singing then."],[580,2,23,118,1,8,23,"2-TR3","あなたたちはその時Smith氏と話していましたか。","Were you talking to Mr. Smith then?"],[581,2,23,118,2,8,23,"2-TR3","はい。","Yes, we were."],[582,2,23,118,3,8,23,"2-TR3","彼らはその時、ケーキを作っていましたか。","Were they making a cake then?"],[583,2,23,118,4,8,23,"2-TR3","いいえ。","No, they weren't."],[584,2,23,118,5,8,23,"2-TR3","彼はその時、テーブルについていましたか。","Was he sitting at the table then?"],[585,2,23,118,6,8,23,"2-TR3","はい。","Yes, he was."],[586,2,23,118,7,8,23,"2-TR3","その鳥は、その時鳴いていましたか。","Was the bird singing then?"],[587,2,23,118,8,8,23,"2-TR3","いいえ。","No, it wasn't."],[588,2,23,119,1,9,23,"2-TR3","彼女は何を作っていますか。","What is she making?"],[589,2,23,119,2,9,23,"2-TR3","あなたは何をしていますか。","What are you doing?"],[590,2,23,119,3,9,23,"2-TR3","どちら様ですか。","Who's calling, please?"],[591,2,23,119,4,9,23,"2-TR3","彼は誰と踊っていましたか。","Who was he dancing with?"],[592,2,23,119,5,9,23,"2-TR3","あなたは誰の荷物を運んでいるんですか。","Whose luggage are you carrying?"],[593,2,23,119,6,9,23,"2-TR3","彼は、英語とドイツ語どちらを話していましたか。","Which was he speaking, English or German?"],[594,2,23,119,7,9,23,"2-TR3","あなたはどこへ行くつもりですか。","Where are you going?"],[595,2,23,119,8,9,24,"2-TR3","彼はいつ来るのですか。","When is he coming?"],[596,2,23,119,9,9,24,"2-TR3","あなたはいつ日本を発つのですか。","When are you leaving Japan?"],[597,2,24,120,1,3,24,"2-TR4","日本では箸を使います。","We use chopsticks in Japan."],[598,2,24,120,2,3,24,"2-TR4","申し訳ございませんが、その本は置いておりません。","I'm sorry, but we don't have the book."],[599,2,24,120,3,3,24,"2-TR4","ここの気候は温暖です。","We have a mild climate here."],[600,2,24,121,1,3,24,"2-TR4","貴社では新しい雑誌を発行されるおつもりですか。","Are you going to publish a new magazine?"],[601,2,24,121,2,3,24,"2-TR4","このカメラ用のフィルムはありますか。","Do you have a film for this camera?"],[602,2,24,121,3,3,24,"2-TR4","英語ではそれをどう言いますか。","How do you say it in English?"],[603,2,24,122,1,3,24,"2-TR4","中東で戦争が始まりそうです。","They're going to start a war in the Middle East."],[604,2,24,122,2,3,24,"2-TR4","西洋では生の魚をそんなに食べません。","They don't eat so much raw fish in western countries."],[605,2,24,122,3,3,24,"2-TR4","その国では何語を話しますか。","What language do they speak in that country?"],[606,2,25,123,1,5,24,"2-TR5","幾つかのオレンジを買いたい。","I want to buy some oranges."],[607,2,25,123,2,5,24,"2-TR5","コーヒーをください。","Give me some coffee."],[608,2,25,123,3,5,24,"2-TR5","帽子を買いたいのですが、いくつか見せて下さい。","I want to buy a hat. Show me some."],[609,2,25,123,4,5,24,"2-TR5","叔母がたくさん野菜を送ってくれたので、あなたにも少し差し上げます。","My aunt sent me a lot of vegetables. I'll give you some."],[610,2,25,123,5,5,24,"2-TR5","「はい」と言う人もいた。","Some people said yes."],[611,2,25,124,1,3,24,"2-TR5","彼は日本の歌を知りません。","He doesn't know any Japanese songs."],[612,2,25,124,2,3,24,"2-TR5","彼らには経験がありません。","They don't have any experience."],[613,2,25,124,3,3,24,"2-TR5","私はお金をまったく持ち合わせていません。","I don't have any money with me."],[614,2,25,125,1,5,24,"2-TR5","あなたはその組織について情報を得ていましたか。","Did you get any information about that organization?"],[615,2,25,125,2,5,24,"2-TR5","彼らはこの分野において知識を持っていますか。","Do they have any knowledge in this field?"],[616,2,25,125,3,5,24,"2-TR5","彼には兄弟がいますか。","Does he have any brothers or sisters?"],[617,2,25,125,4,5,24,"2-TR5","ミルクをもらえますか。","Can I have some milk?"],[618,2,25,125,5,5,24,"2-TR5","ケーキはいかがですか。","Would you like some cake?"],[619,2,26,126,1,7,25,"2-TR6","私の職場は梅田にあります。","My office is in Umeda."],[620,2,26,126,2,7,25,"2-TR6","それらの店は５階にはありません。","Those shops aren't on the fifth floor."],[621,2,26,126,3,7,25,"2-TR6","Colombia大学はCentral Parkの近くですか。","Is Colombia University near Central Park?"],[622,2,26,126,4,7,25,"2-TR6","私は今、家にいます。","I'm at home now."],[623,2,26,126,5,7,25,"2-TR6","彼は今、いません。","He's not in now."],[624,2,26,126,6,7,25,"2-TR6","彼は今、外出しています。","He's out now."],[625,2,26,126,7,7,25,"2-TR6","彼女はその時、Londonにいましたか。","Was she in London then?"],[626,2,26,127,1,3,25,"2-TR6","あなたは、いつそこにいましたか。","When were you there?"],[627,2,26,127,2,3,25,"2-TR6","あなたは、なぜここにいるのですか。","Why are you here?"],[628,2,26,127,3,3,25,"2-TR6","案内カウンターには誰がいましたか。","Who was at the information desk?"],[629,2,26,128,1,12,25,"2-TR6","そのホテルの隣にタクシー乗り場があります。","There's a taxi stand next to the hotel."],[630,2,26,128,2,12,25,"2-TR6","１０年前、私の町には工場は全くありませんでした。","There weren't any factories in my town ten years ago."],[631,2,26,128,3,12,25,"2-TR6","この辺に喫茶店はありますか。","Are there any coffee shops near here?"],[632,2,26,128,4,12,25,"2-TR6","はい。","Yes, there are."],[633,2,26,128,5,12,25,"2-TR6","そのボトルの中に水が入っていますか。","Is there any water in the bottle?"],[634,2,26,128,6,12,25,"2-TR6","いいえ。","No, there isn't."],[635,2,26,128,7,12,25,"2-TR6","京都にはたくさんの外国人がいます。","There are a lot of foreigners in Kyoto."],[636,2,26,128,8,12,25,"2-TR6","そこには誰もいなかった。","There was no one there."],[637,2,26,128,9,12,25,"2-TR6","そこに生徒がいましたか。","Were there any students there?"],[638,2,26,128,10,12,25,"2-TR6","はい。","Yes, there were."],[639,2,26,128,11,12,25,"2-TR6","あなたの家にはいくつ部屋がありますか。","How many rooms are there in your house?"],[640,2,26,128,12,12,25,"2-TR6","私の家には４つ部屋があります。","There are four rooms in my house."],[641,2,27,129,1,12,25,"2-TR7","今日は風が強い。","It's windy today."],[642,2,27,129,2,12,25,"2-TR7","今日は暑い。","It's hot today."],[643,2,27,129,3,12,25,"2-TR7","今日は寒い。","It's cold today."],[644,2,27,129,4,12,25,"2-TR7","今日は雨だ。","It's rainy today."],[645,2,27,129,5,12,26,"2-TR7","今日は雪だ。","It's snowy today."],[646,2,27,129,6,12,26,"2-TR7","今日は暖かい。","It's warm today."],[647,2,27,129,7,12,26,"2-TR7","今日は乾燥している。","It's dry today."],[648,2,27,129,8,12,26,"2-TR7","今日は湿気が多い。","It's humid today."],[649,2,27,129,9,12,26,"2-TR7","今日はいい天気です。","It's a nice day today."],[650,2,27,129,10,12,26,"2-TR7","昨日はいい天気でした。","It was a nice day yesterday."],[651,2,27,129,11,12,26,"2-TR7","明日はいい天気になります。","It's going to be a nice day tomorrow."],[652,2,27,129,12,12,26,"2-TR7","今、雨がふっています。","It's raining now."],[653,2,27,130,1,3,26,"2-TR7","ここから駅までどのくらいですか。","How far is it from here to the station?"],[654,2,27,130,2,3,26,"2-TR7","ここから駅まで約５分です。","It's about five minutes from here to the station."],[655,2,27,130,3,3,26,"2-TR7","ここから駅までとても遠い。","It's a very long way from here to the station."],[656,2,27,131,1,9,26,"2-TR7","今何時ですか。","What time is it now?"],[657,2,27,131,2,9,26,"2-TR7","１２時半です。","It's 12:30."],[658,2,27,131,3,9,26,"2-TR7","私達がここへ引っ越して以来１０年になる。","It's ten years since we moved here."],[659,2,27,131,4,9,26,"2-TR7","その戦争が終わって以来６か月になる。","It's six months since the war ended."],[660,2,27,131,5,9,26,"2-TR7","私がこの会社に就職して以来２週間になる。","It's two weeks since I got a job with this company."],[661,2,27,131,6,9,26,"2-TR7","駅に行くのにどのくらい時間がかかりますか。","How long does it take to get to the station?"],[662,2,27,131,7,9,26,"2-TR7","駅まで１０分かかります。","It takes ten minutes to get to the station."],[663,2,27,131,8,9,26,"2-TR7","その課程を終えるのにどのくらい時間がかかりましたか。","How long did it take to finish the course?"],[664,2,27,131,9,9,26,"2-TR7","その課程を終えるのに２年かかりました。","It took two years to finish the course."],[665,2,27,132,1,3,26,"2-TR7","この部屋は明るい。","It's bright in this room."],[666,2,27,132,2,3,26,"2-TR7","この部屋は暑い。","It's hot in this room."],[667,2,27,132,3,3,26,"2-TR7","この時期は暗くなるのが早い。","It gets dark early at this time of the year."],[668,2,28,133,1,6,26,"2-TR8","私は彼が優秀な実業家だと思う。","I think he's an excellent businessperson."],[669,2,28,133,2,6,26,"2-TR8","私は彼女は明日来ると思わない。","I don't think she will come tomorrow."],[670,2,28,133,3,6,26,"2-TR8","あなたは彼がこの仕事ができると思いますか。","Do you think he can do this work?"],[671,2,28,133,4,6,27,"2-TR8","あなたはそれが良い考えだったと思いますか。","Do you think it was a good idea?"],[672,2,28,133,5,6,27,"2-TR8","彼女は私が間違っていると思っている。","She thinks I am wrong."],[673,2,28,133,6,6,27,"2-TR8","彼女は彼女が彼に真実を告げるべきだと思っていない。","She doesn't think she should tell him the truth."],[674,2,28,134,1,12,27,"2-TR8","私は彼はもう長くないことを知っています。","I know he won't live long."],[675,2,28,134,2,12,27,"2-TR8","あなたが勤勉であるということを知っています。","I know you are a hard worker."],[676,2,28,134,3,12,27,"2-TR8","あなたがそれを二度としないことを望みます。","I hope you won't do that again."],[677,2,28,134,4,12,27,"2-TR8","またお会いできればと思います。","I hope we will meet again."],[678,2,28,134,5,12,27,"2-TR8","おかけ間違いではないでしょうか。","I'm afraid you have the wrong number."],[679,2,28,134,6,12,27,"2-TR8","あなたに、賛成できかねます。","I'm afraid I can't agree with you."],[680,2,28,134,7,12,27,"2-TR8","遅れてすみません。","I'm sorry I'm late."],[681,2,28,134,8,12,27,"2-TR8","そのことを知らなくてすみません。","I'm sorry I didn't know that."],[682,2,28,134,9,12,27,"2-TR8","私は彼女の病気が治って嬉しく思います。","I'm glad she got over her disease."],[683,2,28,134,10,12,27,"2-TR8","彼は試験に受かってうれしい。","He is glad he passed the exam."],[684,2,28,134,11,12,27,"2-TR8","私の申し出を取消したいという意味です。","I mean I want to cancel my offer."],[685,2,28,134,12,12,27,"2-TR8","彼が仕事をやめるという意味ですか。","You mean he's going to quit the job?"],[686,2,29,135,1,15,27,"2-TR9","あなたは大学生ではないのですか。","Aren't you a college student?"],[687,2,29,135,2,15,27,"2-TR9","はい、ちがいます。","No, I'm not."],[688,2,29,135,3,15,27,"2-TR9","はい、私は働いています。","No, I'm working."],[689,2,29,135,4,15,27,"2-TR9","Georgeは家にいなかったのですか。","Wasn't George at home?"],[690,2,29,135,5,15,27,"2-TR9","いいえ、いました。","Yes, he was."],[691,2,29,135,6,15,27,"2-TR9","いいえ、子守をしていました。","Yes, he was looking after his children."],[692,2,29,135,7,15,27,"2-TR9","今、お時間ありませんか。","Don't you have time now?"],[693,2,29,135,8,15,27,"2-TR9","はい、ありません。ごめんなさい。","No, I don't. I'm sorry."],[694,2,29,135,9,15,27,"2-TR9","はい、明日ではいかかですか。","No. How about tomorrow?"],[695,2,29,135,10,15,27,"2-TR9","今日、あなた達は学校に行かなくてもいいんですか。","Don't you have to go to school today?"],[696,2,29,135,11,15,27,"2-TR9","はい、行く必要ありません。","No, we don't."],[697,2,29,135,12,15,27,"2-TR9","いいえ、行かなければなりません。","Yes, we do."],[698,2,29,135,13,15,28,"2-TR9","彼らはその事実を知らなかったのですか。","Didn't they know the fact?"],[699,2,29,135,14,15,28,"2-TR9","いいえ、知っていました。","Yes, they did."],[700,2,29,135,15,15,28,"2-TR9","はい、知りませんでした。","No, they didn't."],[701,2,29,136,1,4,28,"2-TR9","なぜ行かないの。― 忙しいんです。","Why aren't you going? ― I'm busy."],[702,2,29,136,2,4,28,"2-TR9","彼女はなぜ警察を呼ばなかったのですか。","Why didn't she call the police?"],[703,2,29,136,3,4,28,"2-TR9","あなたは誰とうまくいかなかったのですか。","Who couldn't you get on well with?"],[704,2,29,136,4,4,28,"2-TR9","彼女は何を食べないのですか。","What doesn't she eat?"],[705,2,30,137,1,6,28,"2-TR10","若いときに、私はアジアの国々を旅した。","When I was young, I traveled in Asian countries."],[706,2,30,137,2,6,28,"2-TR10","私が子供だったとき、野球が大好きでした。","When I was a child, I really liked baseball."],[707,2,30,137,3,6,28,"2-TR10","英語を話しているときに、彼はいつも間違いをする。","He always makes some mistakes when he's speaking English."],[708,2,30,137,4,6,28,"2-TR10","あなたが彼を訪ねたときに、彼は何をしていましたか。","When you visited him, what was he doing?"],[709,2,30,137,5,6,28,"2-TR10","あなたが会社に行くときに、この手紙を投函してください。","Please mail this letter when you go to the office."],[710,2,30,137,6,6,28,"2-TR10","あなたが帰ってきたら、私に電話を下さい。","Give me a call when you get back."],[711,2,30,138,1,7,28,"2-TR10","大学を卒業した後、彼は実業家になった。","After he graduated from college, he became a business- person."],[712,2,30,138,2,7,28,"2-TR10","あなたが出かけたすぐ後に電話がありました。","Right after you left, there was a phone call."],[713,2,30,138,3,7,28,"2-TR10","調査を始めてずいぶん経ってから彼は答えを得た。","He got the answer long after he began the research."],[714,2,30,138,4,7,28,"2-TR10","そこが空いたら、そこに座りましょう。","Let's sit there after they leave."],[715,2,30,138,5,7,28,"2-TR10","落ちついたら手紙を出します。","I'll write to you after I settle down."],[716,2,30,138,6,7,28,"2-TR10","学祭の後なら授業に出席できます。","After the school festival, I can attend the class."],[717,2,30,138,7,7,28,"2-TR10","仕事の後に、飲みに行きましょうか。","Let's go for a drink after work."],[718,2,31,139,1,7,28,"2-TR11","結婚前に、私は神戸に住んでいた。","Before I got married, I lived in Kobe."],[719,2,31,139,2,7,28,"2-TR11","ゴール寸前に、彼はレースを棄権した。","He gave up the race just before he got to the finish line."],[720,2,31,139,3,7,28,"2-TR11","出ていく前に窓を閉めてドアの鍵をかけなさい。","Close the window and lock the door before you go out."],[721,2,31,139,4,7,28,"2-TR11","手遅れになる前に、君は医者に診てもらうべきだ。","You should see a doctor before it is too late."],[722,2,31,139,5,7,29,"2-TR11","食べる前に手を洗いなさい。","Wash your hands before you eat."],[723,2,31,139,6,7,29,"2-TR11","大晦日までに、大掃除をしなければならない。","Before New Year's Eve, we have to do the house cleaning."],[724,2,31,139,7,7,29,"2-TR11","現在、大勢の人が65歳までに退職します。","Many people now retire before the age of 65."],[725,2,31,140,1,8,29,"2-TR11","生徒が理解するまで、教師はそれを繰り返した。","The teacher repeated it until the students understood it."],[726,2,31,140,2,8,29,"2-TR11","その本を書くまで彼女は有名ではなかった。","She wasn't famous until she wrote the book."],[727,2,31,140,3,8,29,"2-TR11","彼が自立するまで私が面倒をみよう。","I'll take care of him until he can support himself."],[728,2,31,140,4,8,29,"2-TR11","最善を尽くすまで、決してあきらめるな。","Never give up until you do your best."],[729,2,31,140,5,8,29,"2-TR11","お呼びするまで、隣の部屋でお待ち下さい。","Please wait in the next room until I call you."],[730,2,31,140,6,8,29,"2-TR11","彼女は真夜中まで戻らなかった。","She didn't return until midnight."],[731,2,31,140,7,8,29,"2-TR11","５時まで、ここにいます。","I'll be here till five."],[732,2,31,140,8,8,29,"2-TR11","５時までに、ここに来ます。","I'll be here by five."],[733,2,32,141,1,6,29,"2-TR12","もしあなたが来たかったら、私と一緒に来てもいいよ。","You can come with me if you want to."],[734,2,32,141,2,6,29,"2-TR12","もしよかったら、ご案内致しましょう。","If you like, I'll show you around."],[735,2,32,141,3,6,29,"2-TR12","もし彼が真実を知っているのなら、なぜわたしに言わないのだ。","Why doesn't he tell me if he knows the truth?"],[736,2,32,141,4,6,29,"2-TR12","もし私に何かできることがありましたら、おっしゃって下さい。","If I can do anything for you, please tell me."],[737,2,32,141,5,6,29,"2-TR12","もし明日天気が良ければ、私たちはピクニックに行きます。","If it is a nice day tomorrow, we'll go on a picnic."],[738,2,32,141,6,6,29,"2-TR12","もし規則を破れば、めんどうな事になるでしょう。","If you break the rule, you'll be in trouble."],[739,2,32,142,1,6,29,"2-TR12","頭痛がしたので薬を飲んだ。","I took some medicine because I had a headache."],[740,2,32,142,2,6,29,"2-TR12","ひどい交通渋滞なので彼は間にあわないだろう。","Because there is a heavy traffic jam, he won't be on time."],[741,2,32,142,3,6,29,"2-TR12","試験に落ちたからといって恥ずかしがることはない。","You shouldn't be ashamed of yourself just because you failed the test."],[742,2,32,142,4,6,29,"2-TR12","私が彼を尊敬するのは、金持ちだからではなく皆に親切だからだ。","I respect him not because he is rich but because he is kind to everybody."],[743,2,32,142,5,6,29,"2-TR12","事故のため、彼らはパーティーを延期した。","Because of the accident, they postponed the party."],[744,2,32,142,6,6,29,"2-TR12","彼女の遅刻のせいで、我々は計画を変更した。","We changed our plans because of her late arrival."],[745,2,33,143,1,12,30,"2-TR13","最善を尽くしたが、その計画は成功しなかった。","Though I did my best, the plan wasn't successful."],[746,2,33,143,2,12,30,"2-TR13","経験は不十分だが、彼女は大きな可能性を秘めている。","She has a lot of potential though she doesn't have a lot of experience."],[747,2,33,143,3,12,30,"2-TR13","給料が安いのに、彼は毎月母親にお金を送っている。","Though his salary is low, he sends some money to his mother every month."],[748,2,33,143,4,12,30,"2-TR13","私は大変疲れていたにもかかわらず、眠れなかった。","Although I was very tired, I was unable to sleep."],[749,2,33,143,5,12,30,"2-TR13","彼はお金持ちではあったが、幸せではなかった。","Although he was very rich, he wasn't happy."],[750,2,33,143,6,12,30,"2-TR13","悪天候にもかかわらず、大勢の人が集まった。","In spite of bad weather, a lot of people got together."],[751,2,33,143,7,12,30,"2-TR13","楽しんでいると時間はあっと言う間に過ぎ去るものだ。","Time flies when you are having fun!"],[752,2,33,143,8,12,30,"2-TR13","我々は若いうちに良い習慣を身につけなければならない。","We should form good habits when we are young."],[753,2,33,143,9,12,30,"2-TR13","返事をする前にそのことをよく考えた。","I thought it over before I gave my reply."],[754,2,33,143,10,12,30,"2-TR13","すっかりよくなるまで仕事を始めるな。","Don't start work again until you are quite better."],[755,2,33,143,11,12,30,"2-TR13","良い子にするなら、ＣＤを買ってあげよう。","If you are a good boy, I'll buy you a CD."],[756,2,33,143,12,12,30,"2-TR13","コンサートのあとすぐに帰って来なさい。","Come home straight after the concert."],[757,2,34,144,1,2,30,"2-TR14","彼は私と同じくらい背が高い。","He is as tall as me."],[758,2,34,144,2,2,30,"2-TR14","このカメラはあなたのと同じくらい良いですか。","Is this camera as good as yours?"],[759,2,34,145,1,2,30,"2-TR14","彼女は私と同じくらいたくさんドレスを持っている。","She has as many dresses as me."],[760,2,34,145,2,2,30,"2-TR14","私もあなたと同じくらい貯金しよう。","I'll save as much money as you."],[761,2,34,146,1,2,30,"2-TR14","彼は私と同じくらい一生懸命働く。","He works as hard as me."],[762,2,34,146,2,2,30,"2-TR14","あなたは彼と同じくらい遅くまで起きていましたか。","Did you stay up as late as him?"],[763,2,34,147,1,2,30,"2-TR14","私は彼女ほど流暢に英語を話せない。","I can't speak English as fluently as her."],[764,2,34,147,2,2,30,"2-TR14","日本人にとって、英語はフランス語ほど難しくない。","English isn't as difficult as French for Japanese people."],[765,2,34,148,1,2,30,"2-TR14","このダイヤはあのサファイヤの２倍の価値がある。","This diamond is twice as valuable as that sapphire."],[766,2,34,148,2,2,30,"2-TR14","彼は同僚の３倍多く稼いだ。","He earned three times as much as his colleagues."],[767,2,35,149,1,4,31,"2-TR15","彼女は私よりも若い。","She is younger than me."],[768,2,35,149,2,4,31,"2-TR15","この車は私のより良い。","This car is nicer than mine."],[769,2,35,149,3,4,31,"2-TR15","あなたの作品はわたしのよりも美しい。","Your work is more beautiful than mine."],[770,2,35,149,4,4,31,"2-TR15","犬は猫より利口だ。","Dogs are more intelligent than cats."],[771,2,35,150,1,4,31,"2-TR15","彼は去年の優勝者よりも速く走る。","He runs faster than last year's winner."],[772,2,35,150,2,4,31,"2-TR15","彼らはその事については私達よりよく知っている。","They know more about the matter than us."],[773,2,35,150,3,4,31,"2-TR15","このコンピュータは私のより効率よく動く。","This computer works more efficiently than mine."],[774,2,35,150,4,4,31,"2-TR15","私はあなたより慎重にそれを計画した。","I planned it more carefully than you."],[775,2,35,151,1,4,31,"2-TR15","兄は私より５才年上です。","My brother is five years older than me."],[776,2,35,151,2,4,31,"2-TR15","その橋は金門橋より２０メートル長い。","That bridge is 20 meters longer than the Golden Gate Bridge."],[777,2,35,151,3,4,31,"2-TR15","私はあなたより少し早くここに着いた。","I arrived here a little earlier than you."],[778,2,35,151,4,4,31,"2-TR15","彼女はほかの秘書より、ずっと礼儀正しく振る舞う。","She behaves much more politely than the other secretaries."],[779,2,36,152,1,4,31,"2-TR16","これは３通の中で最も重要な書類だ。","This is the most important document of the three."],[780,2,36,152,2,4,31,"2-TR16","それは国内で最も有名な祭だ。","That's the most famous festival in the country."],[781,2,36,152,3,4,31,"2-TR16","彼は全生徒の中で、最も優秀な生徒だった。","He was the best student of all."],[782,2,36,152,4,4,31,"2-TR16","それは世界中で最も小さい国だ。","It's the smallest country in the world."],[783,2,36,153,1,2,31,"2-TR16","２月は全ての月の中で最も短い。","February is the shortest of all the months."],[784,2,36,153,2,2,31,"2-TR16","その問題は彼女の人生の中で最も深刻だった。","That problem was the most serious in her life."],[785,2,36,154,1,2,31,"2-TR16","彼はジャンパー全員の中で最も高く跳んだ。","He jumped highest of all the jumpers."],[786,2,36,154,2,2,31,"2-TR16","その少年は彼のクラスの中で最も熱心に勉強した。","The boy studied the most enthusiastically in his class."],[787,2,37,155,1,7,31,"2-TR17","京子とNancyのどちらが背が高いですか。","Who's taller, Kyoko or Nancy?"],[788,2,37,155,2,7,31,"2-TR17","アメリカとカナダのどちらが大きいですか。","Which is larger, America or Canada?"],[789,2,37,155,3,7,31,"2-TR17","彼の家族の中で誰が一番年長ですか。","Who is the oldest in his family?"],[790,2,37,155,4,7,32,"2-TR17","今、最も人気のあるロックグループはどれですか。","Which is the most popular rock group now?"],[791,2,37,155,5,7,32,"2-TR17","JohnとPaulのどちらの方が上手く踊りますか。","Who dances better, John or Paul?"],[792,2,37,155,6,7,32,"2-TR17","和食と洋食のどちらの方が好きですか。","Which do you like better, Japanese or Western food?"],[793,2,37,155,7,7,32,"2-TR17","今月、最も売上げを上げたのは誰ですか。","Who sold the most this month?"],[794,2,37,156,1,5,32,"2-TR17","もっと大きな声で話してください。","Speak louder, please."],[795,2,37,156,2,5,32,"2-TR17","お金は大切だが友達はもっと大切だ。","Money is important, but friends are more important."],[796,2,37,156,3,5,32,"2-TR17","私はもっと大きい家に住みたい。","I want to live in a bigger house."],[797,2,37,156,4,5,32,"2-TR17","もっと良い考えはないですか。","Don't you have a better idea?"],[798,2,37,156,5,5,32,"2-TR17","今日は昨日より暑くなるだろう。","It will be hotter today than yesterday."],[799,2,38,157,1,7,32,"2-TR18","私は君にそれをできるだけ早く送るつもりだ。","I'll send it to you as soon as possible."],[800,2,38,157,2,7,32,"2-TR18","できる限り君の援助をしよう。","I'll support you as much as possible."],[801,2,38,157,3,7,32,"2-TR18","だんだん暗くなってくる。","It's getting darker and darker."],[802,2,38,157,4,7,32,"2-TR18","その土地は益々高くなってきている。","The land is getting more and more expensive."],[803,2,38,157,5,7,32,"2-TR18","僕は君を一時間以上も待っていた。","I was waiting for you for more than one hour."],[804,2,38,157,6,7,32,"2-TR18","彼女はチームのなかで最も若い少女の一人だ。","She is one of the youngest girls on the team."],[805,2,38,157,7,7,32,"2-TR18","これは日本で最も豪華なホテルのひとつだ。","This is one of the most luxurious hotels in Japan."],[806,2,39,158,1,4,32,"2-TR19","読むこと","to read / reading"],[807,2,39,158,2,4,32,"2-TR19","小説を読むこと","to read a novel / reading a novel"],[808,2,39,158,3,4,32,"2-TR19","泳ぐこと","to swim / swimming"],[809,2,39,158,4,4,32,"2-TR19","川で泳ぐこと","to swim in the river / swimming in the river"],[810,2,39,159,1,6,32,"2-TR19","私は楽器を演奏することが好きだ。","I like to play musical instruments. / I like playing musical instruments."],[811,2,39,159,2,6,32,"2-TR19","彼はうそをつくことが嫌いだ。","He hates to tell a lie. / He hates telling a lie."],[812,2,39,159,3,6,32,"2-TR19","赤ん坊が泣き始めた。","The baby began to cry. / The baby began crying."],[813,2,39,159,4,6,33,"2-TR19","私はこの本を読みたい。","I want to read this book."],[814,2,39,159,5,6,33,"2-TR19","私は話すのをやめた。","I stopped talking."],[815,2,39,159,6,6,33,"2-TR19","私達の邪魔をするのはやめて下さい。","Please stop disturbing us."],[816,2,39,160,1,3,33,"2-TR19","私の宿題は作文を書くことです。","My assignment is to write a composition. / My assignment is writing a composition."],[817,2,39,160,2,3,33,"2-TR19","彼女の仕事はお茶を入れることではない。","Her job isn't to make tea. / Her job isn't making tea."],[818,2,39,160,3,3,33,"2-TR19","あなたの趣味は切手収集ですか。","Is your hobby to collect stamps? / Is your hobby collecting stamps?"],[819,2,39,161,1,4,33,"2-TR19","日本史を勉強することは面白い。","It's interesting to study Japanese history."],[820,2,39,161,2,4,33,"2-TR19","夜に勉強すると疲れる。","It's tiring to work at night."],[821,2,39,161,3,4,33,"2-TR19","日本で家を買うことは容易ではない。","It's not easy to buy a house in Japan."],[822,2,39,161,4,4,33,"2-TR19","フランス語を話すことは難しいですか。","Is it difficult to speak French?"],[823,2,39,162,1,6,33,"2-TR20","私にはそこに行く時間がない。","I have no time to go there."],[824,2,39,162,2,6,33,"2-TR20","覚えるべき言葉がたくさんあります。","There're a lot of words to memorize."],[825,2,39,162,3,6,33,"2-TR20","私たちは今日すべきことが非常に多い。","We have so many things to do today."],[826,2,39,162,4,6,33,"2-TR20","何か飲むものをもらえますか。","Can I have something to drink?"],[827,2,39,162,5,6,33,"2-TR20","何か言うことがありますか。","Do you have anything to say?"],[828,2,39,162,6,6,33,"2-TR20","彼らは何も食べるものがない。","They have nothing to eat."],[829,2,39,163,1,3,33,"2-TR20","彼は彼女に会うためにここへ来た。","He came here to meet her."],[830,2,39,163,2,3,33,"2-TR20","私は赤ん坊の世話をするために家にいなければならない。","I have to stay home to take care of my baby."],[831,2,39,163,3,3,33,"2-TR20","その問題を解決するために私達は何をすべきでしょうか。","What should we do to solve the problem?"],[832,2,39,164,1,3,33,"2-TR20","お会いできて光栄です。","I'm glad to see you."],[833,2,39,164,2,3,33,"2-TR20","それを聞いて残念に思います。","I'm sorry to hear that."],[834,2,39,164,3,3,33,"2-TR20","真実を知れば、彼女は喜ばないでしょう。","She won't be happy to know the truth."],[835,2,39,165,1,3,33,"2-TR20","この本は理解し難い。","This book is hard to understand."],[836,2,39,165,2,3,34,"2-TR20","その戦争を回避するのは不可能だった。","The war was impossible to avoid."],[837,2,39,165,3,3,34,"2-TR20","彼を喜ばせるのは容易ではない。","He isn't easy to please."],[838,2,39,166,1,3,34,"2-TR21","このコーヒーは熱すぎて飲めない。","This coffee is too hot to drink."],[839,2,39,166,2,3,34,"2-TR21","彼はあまりにも不注意なので成功できなかった。","He was too careless to be successful."],[840,2,39,166,3,3,34,"2-TR21","その話は複雑すぎて子供達には理解できない。","The story is too complicated for children to understand."],[841,2,39,167,1,2,34,"2-TR21","君はもう自分で決めることができる年だ。","You're old enough to make your own decision."],[842,2,39,167,2,2,34,"2-TR21","彼女はその豪華な家を買えるほど裕福ではなかった。","She wasn't rich enough to buy the gorgeous house."],[843,2,39,168,1,5,34,"2-TR21","君は疲れているようだ。","You seem to be tired. / It seems you're tired."],[844,2,39,168,2,5,34,"2-TR21","彼には良い考えがあるようだ。","He seems to have a good idea. / It seems he has a good idea."],[845,2,39,168,3,5,34,"2-TR21","請求書に間違いがあるようだ。","There seems to be a mistake in the bill. / It seems there is a mistake in the bill."],[846,2,39,168,4,5,34,"2-TR21","このシャンプーは私の髪にはよくないみたいだ。","This shampoo doesn't seem to be good for my hair. / It doesn't seem that this shampoo is good for my hair."],[847,2,39,168,5,5,34,"2-TR21","彼らは仲良くやっているようだ。","They seem to be getting along well. / It seems they are getting along well."],[848,2,40,169,1,5,34,"2-TR22","Nancyは彼に愛されている。","Nancy is loved by him."],[849,2,40,169,2,5,34,"2-TR22","この絵は彼女によって描かれなかった。","This picture wasn't painted by her."],[850,2,40,169,3,5,34,"2-TR22","あなたはTomに手伝ってもらいましたか。","Were you helped by Tom?"],[851,2,40,169,4,5,34,"2-TR22","はい。","Yes, I was."],[852,2,40,169,5,5,34,"2-TR22","この番組は多くの人に見られるでしょう。","This program will be watched by many people."],[853,2,40,170,1,3,34,"2-TR22","その歌はMadonnaに歌われている。","The song is sung by Madonna."],[854,2,40,170,2,3,34,"2-TR22","その手紙はTomによって書かれた。","The letter was written by Tom."],[855,2,40,170,3,3,34,"2-TR22","会議は彼らによって来週の月曜日に行われる。","The meeting will be held by them next Monday."],[856,2,40,171,1,9,35,"2-TR22","叔父は私に上着をくれた。","My uncle gave me the jacket."],[857,2,40,171,2,9,35,"2-TR22","私は、叔父にその上着を与えられた。","I was given the jacket by my uncle."],[858,2,40,171,3,9,35,"2-TR22","その上着は、叔父によって私に与えられた。","The jacket was given to me by my uncle."],[859,2,40,171,4,9,35,"2-TR22","京子は彼らに日本語を教えた。","Kyoko taught them Japanese."],[860,2,40,171,5,9,35,"2-TR22","彼らは、京子に日本語を教えられた。","They were taught Japanese by Kyoko."],[861,2,40,171,6,9,35,"2-TR22","日本語は、京子によって彼らに教えられた。","Japanese was taught to them by Kyoko."],[862,2,40,171,7,9,35,"2-TR22","彼はNancyにクリスマスプレゼントを買った。","He bought Nancy a Christmas present."],[863,2,40,171,8,9,35,"2-TR22","Nancyは彼に、クリスマスプレゼントを買ってもらった。","Nancy was bought a Christmas present by him."],[864,2,40,171,9,9,35,"2-TR22","クリスマスプレゼントは彼によって、Nancyのために買われた。","A Christmas present was bought for Nancy by him."],[865,2,40,172,1,3,35,"2-TR23","英語はシンガポールで話されている。","English is spoken in Singapore. / They speak English in Singapore."],[866,2,40,172,2,3,35,"2-TR23","私は彼のパーティーに招かれた。","I was invited to his party."],[867,2,40,172,3,3,35,"2-TR23","すばらしい音楽がそのホールで演奏された。","Wonderful music was played at the hall."],[868,2,40,173,1,10,35,"2-TR23","いつこの家は建てられたのですか。","When was this house built?"],[869,2,40,173,2,10,35,"2-TR23","どこでその言語は話されていますか。","Where is the language spoken?"],[870,2,40,173,3,10,35,"2-TR23","なぜ彼は皆に嫌われているのですか。","Why is he hated by everyone?"],[871,2,40,173,4,10,35,"2-TR23","それらの問題はどのように解決されたのですか。","How were those problems solved?"],[872,2,40,173,5,10,35,"2-TR23","誰が警察に捕まえられたのですか。","Who was caught by the police?"],[873,2,40,173,6,10,35,"2-TR23","誰の名前が呼ばれたのですか。","Whose name was called?"],[874,2,40,173,7,10,35,"2-TR23","彼は何を彼女に言われたのですか。","What was he told by her?"],[875,2,40,173,8,10,35,"2-TR23","その戦争で何人死んだのですか。","How many people were killed in the war?"],[876,2,40,173,9,10,35,"2-TR23","誰によって、その手紙はサインされたのですか。","Who was the letter signed by?"],[877,2,40,173,10,10,35,"2-TR23","誰がその手紙にサインしたのですか。","Who signed the letter?"],[878,2,40,174,1,3,35,"2-TR23","私は彼に笑われた。","I was laughed at by him."],[879,2,40,174,2,3,35,"2-TR23","私は見知らぬ人に話しかけられた。","I was spoken to by a stranger."],[880,2,40,174,3,3,35,"2-TR23","私は彼女に見られた。","I was looked at by her."],[881,2,40,175,1,5,36,"2-TR24","彼は皆に知られている。","He is known to everybody."],[882,2,40,175,2,5,36,"2-TR24","その山の頂上は雪におおわれている。","The top of the mountain is covered with snow."],[883,2,40,175,3,5,36,"2-TR24","その電車は通勤客で一杯だった。","The train was filled with commuters."],[884,2,40,175,4,5,36,"2-TR24","ワインは葡萄から作られる。","Wine is made from grapes."],[885,2,40,175,5,5,36,"2-TR24","その机は木製です。","The desk is made of wood."],[886,2,40,176,1,11,36,"2-TR24","私は1963年9月12日に生まれた。","I was born on September 12th in 1963."],[887,2,40,176,2,11,36,"2-TR24","数人がその鉄道事故で負傷した。","Several people were injured in the railway accident."],[888,2,40,176,3,11,36,"2-TR24","彼女は映画俳優と結婚しています。","She's married to a movie star."],[889,2,40,176,4,11,36,"2-TR24","そのホテルは丘の上に位置している。","The hotel is located on the hill."],[890,2,40,176,5,11,36,"2-TR24","少年はそのプレゼントに喜んだ。","The boy was pleased with the present."],[891,2,40,176,6,11,36,"2-TR24","私は英会話に興味がある。","I'm interested in English conversation."],[892,2,40,176,7,11,36,"2-TR24","彼女はそのニュースに驚いた。","She was surprised at the news."],[893,2,40,176,8,11,36,"2-TR24","その男の子は大きな犬にぎょっとした。","The boy was frightened by the big dog."],[894,2,40,176,9,11,36,"2-TR24","彼は学生生活に失望した。","He was disappointed in his school life."],[895,2,40,176,10,11,36,"2-TR24","彼らはサッカーの試合に興奮した。","They were excited at the soccer game."],[896,2,40,176,11,11,36,"2-TR24","生徒たちは数学の授業に退屈した。","The students were bored of the math lesson."],[897,3,41,177,1,9,36,"3-TR1","私はもう宿題をした。","I have already finished my homework."],[898,3,41,177,2,9,36,"3-TR1","私は昨日宿題をした。","I finished my homework yesterday."],[899,3,41,177,3,9,36,"3-TR1","彼は10年間New Yorkに住んでいる。","He's lived in New York for ten years."],[900,3,41,177,4,9,36,"3-TR1","彼は10年前New Yorkに住んでいた。","He lived in New York ten years ago."],[901,3,41,177,5,9,36,"3-TR1","彼は子供の頃New Yorkに住んでいた。","He lived in New York when he was a child."],[902,3,41,177,6,9,36,"3-TR1","私はこの本を読んだことがある。","I have read this book."],[903,3,41,177,7,9,36,"3-TR1","私は去年、この本を読んだ。","I read this book last year."],[904,3,41,177,8,9,36,"3-TR1","彼女は郵便局に行ってしまった。","She's gone to the post office."],[905,3,41,177,9,9,36,"3-TR1","彼女は今朝、郵便局に行った。","She went to the post office this morning."],[906,3,41,178,1,6,36,"3-TR1","私はちょうど手紙を書いたところだ。","I've just written a letter."],[907,3,41,178,2,6,37,"3-TR1","バスはまだ来ていない。","The bus hasn't come yet."],[908,3,41,178,3,6,37,"3-TR1","私はまだ仕事を終えていない。","I haven't finished my work yet."],[909,3,41,178,4,6,37,"3-TR1","あなたはもう昼食を済ませましたか。","Have you eaten lunch yet?"],[910,3,41,178,5,6,37,"3-TR1","もう昼食を済ませてしまったのですか。","Have you eaten lunch already?"],[911,3,41,178,6,6,37,"3-TR1","我々はすでにすべての予算を使い果たした。","We've already spent all the budget."],[912,3,41,179,1,11,37,"3-TR2","彼らは５０年前に結婚した。","They've been married for fifty years."],[913,3,41,179,2,11,37,"3-TR2","彼らはずっと前に結婚した。","They've been married for a long time."],[914,3,41,179,3,11,37,"3-TR2","私はSmithさんを彼の子供時代から知っている。","I've known Mr. Smith since his childhood."],[915,3,41,179,4,11,37,"3-TR2","私はSmithさんをその事件以来知っている。","I've known Mr. Smith since the incident."],[916,3,41,179,5,11,37,"3-TR2","彼は３時からずっとここにいる。","He's been here since three o'clock."],[917,3,41,179,6,11,37,"3-TR2","彼は昨夜からずっとここにいる。","He's been here since last night."],[918,3,41,179,7,11,37,"3-TR2","彼女はにわか雨に遭って以来、風邪をひいている。","She's had a cold since she was caught in a shower."],[919,3,41,179,8,11,37,"3-TR2","彼女は夜更かしをして以来、風邪をひいている。","She's had a cold since she stayed up late at night."],[920,3,41,179,9,11,37,"3-TR2","私は彼に3年会っていない。","I haven't seen him for three years."],[921,3,41,179,10,11,37,"3-TR2","あなたは日本に来てどのくらいですか。","How long have you been in Japan?"],[922,3,41,179,11,11,37,"3-TR2","3年になります。","I have been here for three years."],[923,3,41,180,1,9,37,"3-TR2","私は以前、その女性に会ったことがある。","I've met the lady before."],[924,3,41,180,2,9,37,"3-TR2","あなたは今までに彼と話したことがありますか。","Have you ever spoken to him?"],[925,3,41,180,3,9,37,"3-TR2","何回あなたは外国に行ったことがありますか。","How many times have you been to a foreign country?"],[926,3,41,180,4,9,37,"3-TR2","私達は一度もその授業を欠席したことがない。","We've never missed the class."],[927,3,41,180,5,9,37,"3-TR2","私はそのビデオを一度見ました。","I've watched the video once."],[928,3,41,180,6,9,37,"3-TR2","私はそのビデオを何度か見ました。","I've watched the video several times."],[929,3,41,180,7,9,37,"3-TR2","私はそのビデオを何度も見ました。","I've watched the video many times."],[930,3,41,180,8,9,37,"3-TR2","私がオーケストラ・コンサートを聞きにきたのは、これが初めてです。","This is the first time I've come to an orchestra concert."],[931,3,41,180,9,9,37,"3-TR2","私がオーケストラ・コンサートを聞きにきたのは、これが２度目です。","This is the second time I've come to an orchestra concert."],[932,3,41,181,1,9,38,"3-TR3","台風が去った。","The typhoon has gone."],[933,3,41,181,2,9,38,"3-TR3","彼女はイギリスに行ってしまった。","She's gone to Britain."],[934,3,41,181,3,9,38,"3-TR3","彼女はイギリスに行ったことがある。","She's been to Britain."],[935,3,41,181,4,9,38,"3-TR3","彼女の名前を忘れてしまった。","I've forgotten her name."],[936,3,41,181,5,9,38,"3-TR3","状況が変わった。","The situation has changed."],[937,3,41,181,6,9,38,"3-TR3","傘を置いてきてしまった。","I've left my umbrella behind."],[938,3,41,181,7,9,38,"3-TR3","電車に傘を忘れてしまった。","I've left my umbrella in the train."],[939,3,41,181,8,9,38,"3-TR3","ホテルに傘を忘れてしまった。","I've left my umbrella at the hotel."],[940,3,41,181,9,9,38,"3-TR3","財布をなくしてしまった。","I have lost my purse."],[941,3,41,182,1,8,38,"3-TR3","私は４月から英語を習っています。","I've been learning English since April."],[942,3,41,182,2,8,38,"3-TR3","どのくらいの間、あなたは頭痛に苦しんでいるのですか。","How long have you been suffering from your headache?"],[943,3,41,182,3,8,38,"3-TR3","TomとKateは１年半、付き合っている。","Tom and Kate have been going out for a year and a half."],[944,3,41,182,4,8,38,"3-TR3","私は事故以来ずっとこのニュースを待っていたのだ。","I've been waiting for this news since the accident."],[945,3,41,182,5,8,38,"3-TR3","そのペン、どこで見つけたの。","Where did you find the pen?"],[946,3,41,182,6,8,38,"3-TR3","彼は長い間それを探していたんだよ。","He's been looking for it for a long time."],[947,3,41,182,7,8,38,"3-TR3","今までどこで時間をつぶしていたのだ。","Where have you been killing time so far?"],[948,3,41,182,8,8,38,"3-TR3","もう10時ですよ。何をしていたのですか。","It's already ten o'clock. What have you been doing?"],[949,3,42,183,1,11,38,"3-TR4","私はよく独り言を言う。","I often talk to myself."],[950,3,42,183,2,11,38,"3-TR4","君は自分を偽っている。","You are deceiving yourself."],[951,3,42,183,3,11,38,"3-TR4","彼は自殺した。","He killed himself."],[952,3,42,183,4,11,38,"3-TR4","Tomは怪我をした。","Tom hurt himself."],[953,3,42,183,5,11,38,"3-TR4","Tomは彼に怪我をさせた。","Tom hurt him."],[954,3,42,183,6,11,38,"3-TR4","彼女は鏡の中の自分を見た。","She looked at herself in the mirror."],[955,3,42,183,7,11,38,"3-TR4","私たちは自己紹介しあった。","We introduced ourselves."],[956,3,42,183,8,11,38,"3-TR4","君達は自分の事だけしか考えていない。","You only think about yourselves."],[957,3,42,183,9,11,38,"3-TR4","彼らは自分を誇りに思っている。","They are proud of themselves."],[958,3,42,183,10,11,39,"3-TR4","歴史は繰り返す。","History repeats itself."],[959,3,42,183,11,11,39,"3-TR4","君はそれを自分ですべきだ。","You should do it yourself."],[960,3,42,184,1,8,39,"3-TR4","私はTomと楽しく過ごした。","I enjoyed myself with Tom."],[961,3,42,184,2,8,39,"3-TR4","彼女は気がつくと海岸にいた。","She found herself on the beach."],[962,3,42,184,3,8,39,"3-TR4","体に気をつけて。","Take care of yourself."],[963,3,42,184,4,8,39,"3-TR4","ご遠慮なくお召し上がりください。","Please help yourself."],[964,3,42,184,5,8,39,"3-TR4","その少年は一人でその絵を描いたのですか。","Did the boy paint the picture all by himself?"],[965,3,42,184,6,8,39,"3-TR4","その古い木はひとりでに倒れた。","The old tree fell down by itself."],[966,3,42,184,7,8,39,"3-TR4","あなたは自分で彼に電話をかけるべきだ。","You should give him a call for yourself."],[967,3,42,184,8,8,39,"3-TR4","ここだけの話だが、私はあまり彼を信用していない。","Between ourselves I don't trust him so much."],[968,3,43,185,1,8,39,"3-TR5","私は時計を失って、新しいのを買った。","I lost my watch, so I bought a new one."],[969,3,43,185,2,8,39,"3-TR5","私は時計を失ったが、それを見つけた。","I lost my watch, but I found it."],[970,3,43,185,3,8,39,"3-TR5","私の家はこの家よりも小さい。","My house is smaller than this one."],[971,3,43,185,4,8,39,"3-TR5","彼は赤いドレスをくれたが、私は青いドレスが欲しかった。","He gave me a red dress, but I wanted a blue one."],[972,3,43,185,5,8,39,"3-TR5","私はこれら全てが好きだが、一番好きなのはこれだ。","I like all of these, but I like this one best."],[973,3,43,185,6,8,39,"3-TR5","これを買います。","I'll buy this one."],[974,3,43,185,7,8,39,"3-TR5","私は赤ワインより白ワインの方が好きだ。","I like white wine better than red."],[975,3,43,185,8,8,39,"3-TR5","私の自転車は故障していたのでTomのを借りた。","My bike was broken, so I borrowed Tom's."],[976,3,43,186,1,8,39,"3-TR5","エンジンの調子が何かおかしい。","There's something wrong with the engine."],[977,3,43,186,2,8,39,"3-TR5","エンジンの調子が何かおかしいのですか。","Is there anything wrong with the engine?"],[978,3,43,186,3,8,39,"3-TR5","エンジンの調子は何もおかしくない。","There's nothing wrong with the engine."],[979,3,43,186,4,8,39,"3-TR5","何か冷たい飲物をいただけますか。","May I have something cold to drink?"],[980,3,43,186,5,8,39,"3-TR5","何か面白い読物をいただけますか。","May I have something interesting to read?"],[981,3,43,186,6,8,39,"3-TR5","手品師は帽子から何か赤いものを取り出した。","The magician took something red out of the hat."],[982,3,43,186,7,8,39,"3-TR5","何かもっと大きなものはありますか。","Do you have anything bigger?"],[983,3,43,186,8,8,39,"3-TR5","何かもっと高くないものはありますか。","Do you have anything less expensive?"],[984,3,43,187,1,4,40,"3-TR6","彼らは互いに愛しあっている。","They love each other."],[985,3,43,187,2,4,40,"3-TR6","目標を達成するために、我々は互いに協力せねばならない。","We have to cooperate with each other to achieve our goal."],[986,3,43,187,3,4,40,"3-TR6","二社は互いの利益のために共同で事業を行った。","The two companies did business together for each other's profit."],[987,3,43,187,4,4,40,"3-TR6","慶子とKateは互いの母国語を勉強しあっている。","Keiko and Kate are studying each other's native language."],[988,3,43,188,1,3,40,"3-TR6","彼には兄弟が三人いる。私はそのうち二人を知っている。後の一人に会いたい。","He has three brothers. I know two of them. I want to meet the other."],[989,3,43,188,2,3,40,"3-TR6","私は犬を二匹飼っている。一匹は雄で、もう一匹は雌だ。","I have two dogs; one is male, the other is female."],[990,3,43,188,3,3,40,"3-TR6","手相見は「もう片方の手を見せて下さい」と言った。","The palm reader said, \"Show me the other hand.\""],[991,3,43,189,1,4,40,"3-TR6","他の人達はどこにいますか。","Where are the others?"],[992,3,43,189,2,4,40,"3-TR6","何本かの花があります。ひとつは赤で、他は黄色です。","There are several flowers; one is red, the others are yellow."],[993,3,43,189,3,4,40,"3-TR6","何本かの花があります。いくつかは赤で、他は黄色です。","There are several flowers; some are red, the others are yellow."],[994,3,43,189,4,4,40,"3-TR6","私はTomとKateは知っているが、他の生徒は知らない。","I know Tom and Kate, but I don't know the other students."],[995,3,43,190,1,8,40,"3-TR7","その事は、またいつか話し合いましょう。","Why don't we discuss the matter some other time?"],[996,3,43,190,2,8,40,"3-TR7","私は彼と別の場所で会ったと思う。","I think I met him at some other place."],[997,3,43,190,3,8,40,"3-TR7","彼は私を誰か別の人と間違えた。","He took me for some other person."],[998,3,43,190,4,8,40,"3-TR7","あなたは英語以外に何か他の言語を話せますか。","Do you speak any other languages besides English?"],[999,3,43,190,5,8,40,"3-TR7","私には他にすべきことがある。","I have some other things to do."],[1000,3,43,190,6,8,40,"3-TR7","申し訳ございませんが、他の来客に会わねばなりません。","I'm sorry, but I have to attend to some other visitors."],[1001,3,43,190,7,8,40,"3-TR7","他に何か質問がありますか。","Do you have any other questions?"],[1002,3,43,190,8,8,40,"3-TR7","これは好きではない。他のを見せて下さい。","I don't like this one. Can I see some others?"],[1003,3,43,191,1,4,40,"3-TR7","他人を当てにするな。","Don't count on others."],[1004,3,43,191,2,4,40,"3-TR7","あなたは他人の邪魔をすべきではない。","You shouldn't disturb others."],[1005,3,43,191,3,4,40,"3-TR7","他人に日記を読まれたくない。","I don't want others to read my diary."],[1006,3,43,191,4,4,40,"3-TR7","賛成する人もいたし、不賛成の人もいた。","Some said yes; others said no."],[1007,3,43,192,1,4,41,"3-TR7","私は３０ページタイプしたが、あと１０ページ分残っている。","I've typed thirty pages, but I still have to do another ten pages."],[1008,3,43,192,2,4,41,"3-TR7","あと５分待っていただけますか。","Could you wait another five minutes?"],[1009,3,43,192,3,4,41,"3-TR7","あと１０ドル負けてください。","Give me another 10-dollar discount."],[1010,3,43,192,4,4,41,"3-TR7","コーヒーをもう一杯いかがですか。","How about another cup of coffee?"],[1011,3,44,193,1,5,41,"3-TR8","私は彼を怒らせた。","I made him mad."],[1012,3,44,193,2,5,41,"3-TR8","あなたはそれを習慣にすべきだ。","You should make it a habit."],[1013,3,44,193,3,5,41,"3-TR8","その花は部屋を明るくする。","The flower makes the room cheerful."],[1014,3,44,193,4,5,41,"3-TR8","豪雨のために彼らの救出がより難しくなった。","The heavy rain made their rescue more difficult."],[1015,3,44,193,5,5,41,"3-TR8","何があなたをそんなに喜ばせたのですか。","What made you so happy?"],[1016,3,44,194,1,8,41,"3-TR8","私達は彼女を代表に選んだ。","We elected her our representative."],[1017,3,44,194,2,8,41,"3-TR8","お皿を使ったらきれいに洗いなさい。","Wash the dishes clean after you use them."],[1018,3,44,194,3,8,41,"3-TR8","誰が、あなたをCindyと名付けたのですか。","Who named you Cindy?"],[1019,3,44,194,4,8,41,"3-TR8","なぜ、あなたはその塀を黄色く塗ったのですか。","Why did you paint the fence yellow?"],[1020,3,44,194,5,8,41,"3-TR8","これを英語で何と言いますか。","What do you call this in English?"],[1021,3,44,194,6,8,41,"3-TR8","これを英語でeraserと言います。","We call this \"eraser\" in English."],[1022,3,44,194,7,8,41,"3-TR8","５時までに夕食の支度をしましょう。","Shall we get dinner ready by five?"],[1023,3,44,194,8,8,41,"3-TR8","長らくお待たせ致しまして、申し訳ございません。","I'm sorry to have kept you waiting so long."],[1024,3,45,195,1,6,41,"3-TR9","彼女は娘に夕食を作らせた。","She made her daughter cook dinner."],[1025,3,45,195,2,6,41,"3-TR9","私は、上司に残業をさせられた。","My boss made me work overtime."],[1026,3,45,195,3,6,41,"3-TR9","先生は、生徒たちに長距離を走らせた。","The teacher made the students run a long distance."],[1027,3,45,195,4,6,41,"3-TR9","なぜ、私にこんなことをさせるのですか。","Why do you make me do such a thing?"],[1028,3,45,195,5,6,41,"3-TR9","この音楽を聴くと心地よく感じる。","Listening to this music makes me feel comfortable."],[1029,3,45,195,6,6,41,"3-TR9","なぜそのように思ったのですか。","What made you think so?"],[1030,3,45,196,1,5,41,"3-TR9","彼女は娘に夕食を作ってもらった。","She had her daughter cook dinner."],[1031,3,45,196,2,5,41,"3-TR9","医者に喉をみてもらった。","I had a doctor check my throat."],[1032,3,45,196,3,5,42,"3-TR9","我々は彼に会議に参加してもらうことにした。","We've decided to have him attend the meeting."],[1033,3,45,196,4,5,42,"3-TR9","私は同僚に手伝ってもらった。","I had my coworkers help me."],[1034,3,45,196,5,5,42,"3-TR9","いつ彼にその自転車を修理してもらったのですか？","When did you have him fix the bike?"],[1035,3,45,197,1,6,42,"3-TR9","彼女は娘に夕食を作らせてあげた。","She let her daughter cook dinner."],[1036,3,45,197,2,6,42,"3-TR9","私にもう一度、それをさせて下さい。","Please let me do it again."],[1037,3,45,197,3,6,42,"3-TR9","大阪に着いたら、知らせてくれますか。","Could you let me know when you arrive at Osaka?"],[1038,3,45,197,4,6,42,"3-TR9","子供たちを路上で遊ばせるべきではない。","You shouldn't let your children play on the road."],[1039,3,45,197,5,6,42,"3-TR9","今日はもう帰らせてあげよう。","I'll let you go home now today."],[1040,3,45,197,6,6,42,"3-TR9","生徒に、できる限り英語でしゃべらせなさい。","Let your students speak in English as much as possible."],[1041,3,46,198,1,3,42,"3-TR10","この車はなんて速いのだろう。","How fast this car is!"],[1042,3,46,198,2,3,42,"3-TR10","彼の授業はなんて退屈だったのだろう。","How boring his class was!"],[1043,3,46,198,3,3,42,"3-TR10","彼女はなんて流暢に英語を話すのだろう。","How fluently she speaks English!"],[1044,3,46,199,1,3,42,"3-TR10","これはなんておもしろい小説なのだろう。","What an interesting novel this is!"],[1045,3,46,199,2,3,42,"3-TR10","あなたはなんてひどい風邪をひいているのだろう。","What a bad cold you have!"],[1046,3,46,199,3,3,42,"3-TR10","これらはなんて可愛らしい花なのだろう。","What lovely flowers these are!"],[1047,3,46,200,1,4,42,"3-TR10","なんてすばらしいのだろう。","How nice!"],[1048,3,46,200,2,4,42,"3-TR10","あなたはなんて親切なのだろう。","How kind of you!"],[1049,3,46,200,3,4,42,"3-TR10","これは驚いた。","What a surprise!"],[1050,3,46,200,4,4,42,"3-TR10","なんという奴だ。","What a man!"],[1051,3,46,201,1,5,42,"3-TR10","あの事故から生き延びるとは、私達はなんて幸運なのだろう。","How lucky we are to survive the accident!"],[1052,3,46,201,2,5,42,"3-TR10","こんなに遠くから会いに来てくださるとは、なんて親切なのでしょう。","How kind you are to come such a long distance to see me!"],[1053,3,46,201,3,5,42,"3-TR10","こんなことをするとは、おまえはなんて馬鹿なのだろう。","How stupid you are to do such a thing!"],[1054,3,46,201,4,5,42,"3-TR10","喧嘩に巻き込まれるとは、おまえはなんて馬鹿な子なのだろう。","What a stupid boy you are to be involved in the fight!"],[1055,3,46,201,5,5,42,"3-TR10","親に向かってそんな風に言うとは、おまえはなんて馬鹿なのだろう。","How stupid you are to say like that to your parent!"],[1056,3,47,202,1,9,43,"3-TR11","彼女は私に風邪を移した。","She gave me her cold."],[1057,3,47,202,2,9,43,"3-TR11","私は彼女から風邪をもらった。","I got her cold."],[1058,3,47,202,3,9,43,"3-TR11","私は風邪をひいていた。","I had a cold."],[1059,3,47,202,4,9,43,"3-TR11","彼は私を苦しめた。","He gave me a hard time."],[1060,3,47,202,5,9,43,"3-TR11","私は彼に苦しめられた。","I got a hard time from him."],[1061,3,47,202,6,9,43,"3-TR11","私は苦しんだ。","I had a hard time."],[1062,3,47,202,7,9,43,"3-TR11","上司は私にその仕事をするための充分な時間を与えた。","My boss gave me plenty of time to do the job."],[1063,3,47,202,8,9,43,"3-TR11","私は上司からその仕事をするための充分な時間をもらった。","I got plenty of time to do the job from my boss."],[1064,3,47,202,9,9,43,"3-TR11","私にはその仕事をするための充分な時間があった。","I had plenty of time to do the job."],[1065,3,47,203,1,6,43,"3-TR11","そのニュースは私を驚かせた。","The news gave me a surprise."],[1066,3,47,203,2,6,43,"3-TR11","私はそのニュースに驚いた。","I got a surprise from the news."],[1067,3,47,203,3,6,43,"3-TR11","その候補者は私に良い印象を与えた。","The candidate gave me a good impression."],[1068,3,47,203,4,6,43,"3-TR11","私はその候補者から良い印象を得た。","I got a good impression from the candidate."],[1069,3,47,203,5,6,43,"3-TR11","予算委員会は私にゴーサインを出した。","The finance committee gave me the go-ahead."],[1070,3,47,203,6,6,43,"3-TR11","私はその予算委員会からゴーサインを得た。","I got the go-ahead from the finance committee."],[1071,3,47,204,1,10,43,"3-TR12","両親は私に大きなプレッシャーをかける。","My parents give me a lot of pressure."],[1072,3,47,204,2,10,43,"3-TR12","誰があなたに頼んだのですか。","Who gave you the order?"],[1073,3,47,204,3,10,43,"3-TR12","聴衆はオーケストラに拍手を送った。","The audience gave the orchestra a big hand."],[1074,3,47,204,4,10,43,"3-TR12","手伝っていただけませんか。","Could you give me a hand?"],[1075,3,47,204,5,10,43,"3-TR12","彼女は僕に冷たい態度をとった。","She gave me the cold shoulder."],[1076,3,47,204,6,10,43,"3-TR12","あなたはまずその仕事を最優先すべきだ。","You should give the first priority to the job."],[1077,3,47,204,7,10,43,"3-TR12","事前にお知らせ下さい。","Please give me advance notice."],[1078,3,47,204,8,10,43,"3-TR12","警察はその暴力団に警告を与えた。","The police gave the gang a warning."],[1079,3,47,204,9,10,43,"3-TR12","いつあなたは返事をくれるのですか。","When will you give me the answer?"],[1080,3,47,204,10,10,43,"3-TR12","それを試してみたらどうですか。","Why don't you give it a try?"],[1081,3,47,205,1,10,43,"3-TR12","私は先月、昇給してもらった。","I got a raise last month."],[1082,3,47,205,2,10,44,"3-TR12","私は先月、昇進した。","I got a promotion last month."],[1083,3,47,205,3,10,44,"3-TR12","その男の子はあなたに構ってもらいたがっている。","The boy wants to get your attention."],[1084,3,47,205,4,10,44,"3-TR12","あなたは、どのようにして許可をもらったのですか。","How did you get the permission?"],[1085,3,47,205,5,10,44,"3-TR12","彼女はデビューのチャンスを得た。","She got a chance to make her debut."],[1086,3,47,205,6,10,44,"3-TR12","今すぐ、カメラを取ってきて。","Please get me the camera right now."],[1087,3,47,205,7,10,44,"3-TR12","お水を一杯もらえますか。","Can you get me a glass of water?"],[1088,3,47,205,8,10,44,"3-TR12","コーヒーをいれましょう。","I'll get you a cup of coffee."],[1089,3,47,205,9,10,44,"3-TR12","彼に救急車を呼んで下さい。","Get him an ambulance."],[1090,3,47,205,10,10,44,"3-TR12","君に何でも買ってあげよう。","I'll get you anything."],[1091,3,47,206,1,9,44,"3-TR13","私はCindyと結婚した。","I got married to Cindy."],[1092,3,47,206,2,9,44,"3-TR13","私はCindyと離婚した。","I got divorced from Cindy."],[1093,3,47,206,3,9,44,"3-TR13","彼は重傷を負った。","He got seriously injured."],[1094,3,47,206,4,9,44,"3-TR13","なぜTomはクビになったのですか。","Why did Tom get fired?"],[1095,3,47,206,5,9,44,"3-TR13","調子に乗るな。","Don't get carried away."],[1096,3,47,206,6,9,44,"3-TR13","麺類に飽きた。","I've got tired of noodles."],[1097,3,47,206,7,9,44,"3-TR13","彼はよく感情的になる。","He often gets emotional."],[1098,3,47,206,8,9,44,"3-TR13","冷める前にお召し上がりなさい。","Please eat it before it gets cold."],[1099,3,47,206,9,9,44,"3-TR13","彼は少し太った。","He's got a little fat."],[1100,3,47,207,1,10,44,"3-TR13","ひどい頭痛がする。","I have a terrible headache."],[1101,3,47,207,2,10,44,"3-TR13","彼が腹を立てるのはもっともだ。","He has a good reason to get angry."],[1102,3,47,207,3,10,44,"3-TR13","勝つ自信がありますか。","Do you have confidence to win?"],[1103,3,47,207,4,10,44,"3-TR13","私の家には三つベッドルームがある。","My house has three bedrooms."],[1104,3,47,207,5,10,44,"3-TR13","彼女は長い髪をしている。","She has long hair."],[1105,3,47,207,6,10,44,"3-TR13","土曜と日曜は学校が休みです。","We don't have school on Saturday and Sunday."],[1106,3,47,207,7,10,44,"3-TR13","彼らはヨーロッパで楽しく過ごした。","They had a good time in Europe."],[1107,3,47,207,8,10,44,"3-TR13","２月は２８日または２９日ある。","February has twenty-eight or twenty-nine days."],[1108,3,47,207,9,10,44,"3-TR13","日本では６月に雨が多い。","We have a lot of rain in Japan in June."],[1109,3,47,207,10,10,44,"3-TR13","彼は方向音痴だ。","He has a bad sense of direction."],[1110,3,48,208,1,6,45,"3-TR14","京都に住んでいるその男の人","the man who lives in Kyoto"],[1111,3,48,208,2,6,45,"3-TR14","コンピュータのところで仕事をしているその少女","the girl who is working at the computer"],[1112,3,48,208,3,6,45,"3-TR14","犬を連れて散歩しているその老婦人","the old woman who is walking with her dog"],[1113,3,48,208,4,6,45,"3-TR14","ドイツ製のカメラ","a camera which was made in Germany"],[1114,3,48,208,5,6,45,"3-TR14","そのパーティーに適したレストラン","a restaurant which is good for the party"],[1115,3,48,208,6,6,45,"3-TR14","走らない車","the car which doesn't run"],[1116,3,48,209,1,8,45,"3-TR14","あそこで煙草を吸っている人は私の祖父です。","The man who is smoking over there is my grandfather."],[1117,3,48,209,2,8,45,"3-TR14","この地域に住んでいるほとんどの人々は中国語を話します。","Most of the people who live in this area speak Chinese."],[1118,3,48,209,3,8,45,"3-TR14","私は約束を守らない人たちは嫌いです。","I don't like people who don't keep their promise."],[1119,3,48,209,4,8,45,"3-TR14","その仕事で君を助けてくれた人と、どのようにして知り会ったのですか。","How did you meet the man who helped you with the business?"],[1120,3,48,209,5,8,45,"3-TR14","真実を告げない新聞は役に立たない。","A newspaper which doesn't tell you the truth is useless."],[1121,3,48,209,6,8,45,"3-TR14","十万語以上収録した辞書をお勧めします。","I'll recommend you a dictionary which has over 100,000 words."],[1122,3,48,209,7,8,45,"3-TR14","皆に平等でない法律は廃止するべきです。","A law which isn't equal to everyone should be abolished."],[1123,3,48,209,8,8,45,"3-TR14","犬は人にとても忠実な動物です。","Dogs are animals which are very faithful to people."],[1124,3,49,210,1,6,45,"3-TR15","兄が英語の教師であるその少女","the girl whose brother is an English teacher"],[1125,3,49,210,2,6,45,"3-TR15","両親が亡くなった子供達","children whose parents passed away"],[1126,3,49,210,3,6,45,"3-TR15","故郷が首都から遠い人々","people whose home towns are far from the capital"],[1127,3,49,210,4,6,45,"3-TR15","屋根が赤いその家","the house whose roof is red"],[1128,3,49,210,5,6,45,"3-TR15","レンズの壊れているそのカメラ","the camera whose lens is broken"],[1129,3,49,210,6,6,45,"3-TR15","耳の長いその犬","the dog whose ears are long"],[1130,3,49,211,1,8,45,"3-TR15","有名な弁護士を夫に持つ女性が自殺した。","A woman whose husband is a well-known lawyer committed suicide."],[1131,3,49,211,2,8,45,"3-TR15","平均以上の成績を修める生徒達がこのクラスに出席します。","Students whose results are better than the average attend this class."],[1132,3,49,211,3,8,45,"3-TR15","私は英語が母国語である友達が欲しい。","I want a friend whose mother tongue is English."],[1133,3,49,211,4,8,46,"3-TR15","火事で家を焼失した人々を気の毒に思う。","I feel sorry for the people whose houses were burnt down in the fire."],[1134,3,49,211,5,8,46,"3-TR15","その赤い表紙の教科書は初習者のために書かれました。","The textbook whose cover is red was written for beginners."],[1135,3,49,211,6,8,46,"3-TR15","持ち主がわからない品物は売却されます。","The articles whose owners are unknown will be sold."],[1136,3,49,211,7,8,46,"3-TR15","彼はヘッドライトが壊れている車を運転した。","He drove a car whose headlights were broken."],[1137,3,49,211,8,8,46,"3-TR15","花がピンク色のあの木は何ですか。","What's that tree whose flowers are pink?"],[1138,3,50,212,1,6,46,"3-TR16","私が祭で出会った女性","the lady I met at the festival"],[1139,3,50,212,2,6,46,"3-TR16","私達が話しているその紳士","the gentleman we're talking of"],[1140,3,50,212,3,6,46,"3-TR16","私が１０年前に英語を教えた生徒達","the students I taught English ten years ago"],[1141,3,50,212,4,6,46,"3-TR16","私が見たいそのビデオ","the video I want to watch"],[1142,3,50,212,5,6,46,"3-TR16","私達が登る計画を立てている山","the mountain we're planning to climb"],[1143,3,50,212,6,6,46,"3-TR16","私が彼の誕生日プレゼントに買った腕時計","the watch I bought him for his birthday present"],[1144,3,50,213,1,8,46,"3-TR16","私がそこで会った人々の大半は、かなり上手な英語を話した。","Most of the people I met there spoke pretty good English."],[1145,3,50,213,2,8,46,"3-TR16","私がさっき話しかけた女性はJackson氏の秘書です。","The woman I talked to just now is Mr. Jackson's secretary."],[1146,3,50,213,3,8,46,"3-TR16","昨夜私が一緒に食事をしていた男の人を覚えていますか。","Do you remember the man I had dinner with last night?"],[1147,3,50,213,4,8,46,"3-TR16","あれが君が付き合いたいという女の子かい。","Is that the girl you want to go out with?"],[1148,3,50,213,5,8,46,"3-TR16","彼が書いた最新作はベストセラーになった。","The latest book he wrote became a best seller."],[1149,3,50,213,6,8,46,"3-TR16","彼女が訪れた公園はその町で最も大きいもののひとつだった。","The park she visited was one of the biggest ones in the town."],[1150,3,50,213,7,8,46,"3-TR16","彼女は夫からもらった結婚指輪を失った。","She lost the wedding ring her husband gave her."],[1151,3,50,213,8,8,46,"3-TR16","以前私に見せてくれたスーツケースはどこで買ったのですか。","Where did you buy the suitcase you showed me before?"],[1152,3,51,214,1,12,46,"3-TR17","これがTomの働いている会社です。","This is the company Tom is working for."],[1153,3,51,214,2,12,46,"3-TR17","私は隣に住んでいる人をめったに見ない。","I rarely see the person who lives next door."],[1154,3,51,214,3,12,46,"3-TR17","彼は、その作品が若者にとても人気のある芸術家です。","He is an artist whose works are very popular among young people."],[1155,3,51,214,4,12,46,"3-TR17","あなたが昨日一緒にテニスをしていた人は誰ですか。","Who is the man you were playing tennis with yesterday?"],[1156,3,51,214,5,12,46,"3-TR17","彼が今年ノーベル賞を受賞した科学者です。","He's the scientist who won the Nobel Prize this year."],[1157,3,51,214,6,12,47,"3-TR17","先週借り出された本がまだ返却されていない。","The book which was checked out last week hasn't been returned."],[1158,3,51,214,7,12,47,"3-TR17","彼女はその名が世界中で知られている有名なピアニストです。","She's a famous pianist whose name is known all over the world."],[1159,3,51,214,8,12,47,"3-TR17","彼は本当に信用できる人です。","He is a person (whom) you can really trust."],[1160,3,51,214,9,12,47,"3-TR17","それはドアが黄色く塗ってあるお店です。","It's the shop whose door is painted yellow."],[1161,3,51,214,10,12,47,"3-TR17","あなたに貸した本を返してくれますか。","Can you give back the book (which) I lent you?"],[1162,3,51,214,11,12,47,"3-TR17","私の勉強のために必要なのです。","I need it for my study."],[1163,3,51,214,12,12,47,"3-TR17","彼はよく流行遅れの服を着ている。","He often wears clothes which are out of fashion."],[1164,3,52,215,1,3,47,"3-TR18","私達が初めて会った日","the day when we met for the first time"],[1165,3,52,215,2,3,47,"3-TR18","私たちが税務署へ行かなければならない月","the month when we have to go to the tax office"],[1166,3,52,215,3,3,47,"3-TR18","私が会社にいる時間帯","the hours when I'm in the office"],[1167,3,52,216,1,8,47,"3-TR18","その男の子が生まれた日は子供の日だった。","The day when the boy was born was Children's Day."],[1168,3,52,216,2,8,47,"3-TR18","私達が結婚した年はオリンピックの年でした。","The year when we got married was the Olympic year."],[1169,3,52,216,3,8,47,"3-TR18","私達がまた会える日がもうすぐやってくる。","The day when we can meet again is coming soon."],[1170,3,52,216,4,8,47,"3-TR18","私は大阪で万博が開催された年に日本に来た。","I came to Japan in the year when Expo was held in Osaka."],[1171,3,52,216,5,8,47,"3-TR18","私達は雪祭りを楽しめる時期に北海道に行くつもりだ。","We'll go to Hokkaido in the season when we can enjoy the Snow Festival."],[1172,3,52,216,6,8,47,"3-TR18","日本では、３月３日はひな祭りを催す日だ。","March 3rd is the day when we have the Doll's Festival in Japan."],[1173,3,52,216,7,8,47,"3-TR18","私達が初めて会った日を覚えていますか。","Do you remember the day when we first met?"],[1174,3,52,216,8,8,47,"3-TR18","井戸から水を汲んでいた時代があった。","There was a time when people pumped water from wells."],[1175,3,53,217,1,5,47,"3-TR19","彼が住んでいた家","the house where he lived"],[1176,3,53,217,2,5,47,"3-TR19","彼が私にこの指輪を買ってくれた宝石店","the jewelry shop where he bought me this ring"],[1177,3,53,217,3,5,47,"3-TR19","私が育った町","the town where I was brought up"],[1178,3,53,217,4,5,47,"3-TR19","私が行った国","the country where I went"],[1179,3,53,217,5,5,47,"3-TR19","私が訪れた国","the country which I visited"],[1180,3,53,218,1,8,48,"3-TR19","私が学んでいる学校は評判が良い。","The school where I study has a good reputation."],[1181,3,53,218,2,8,48,"3-TR19","彼のお父さんが働いていた会社が倒産した。","The company where his father was working went bankrupt."],[1182,3,53,218,3,8,48,"3-TR19","私達は合衆国が独立宣言を行った町に行った。","We went to the city where the U.S. made the Declaration of Independence."],[1183,3,53,218,4,8,48,"3-TR19","あなたはいつその飛行機工場を見に行ったのですか。","When did you go and see the factory where airplanes are made?"],[1184,3,53,218,5,8,48,"3-TR19","ゆっくり時間をとって話をするのに適した喫茶店はありますか。","Is there any good coffee shop where we can take our time to talk?"],[1185,3,53,218,6,8,48,"3-TR19","彼女がバンコクで泊まったホテルの名前を知っていますか。","Do you know the name of the hotel where she stayed in Bangkok?"],[1186,3,53,218,7,8,48,"3-TR19","それが君の間違っている点だ。","That's the point where you are wrong."],[1187,3,53,218,8,8,48,"3-TR19","この頃は子供が育児放棄を受ける場合が多い。","There are a lot of cases where children are neglected these days."],[1188,3,54,219,1,3,48,"3-TR20","彼女が離婚した理由","the reason why she got divorced"],[1189,3,54,219,2,3,48,"3-TR20","彼が２０年の懲役刑をうけた理由","the reason why he got twenty years in prison"],[1190,3,54,219,3,3,48,"3-TR20","私が彼と付き合いたくない理由","the reason why I don't want to go out with him"],[1191,3,54,220,1,8,48,"3-TR20","彼がそれを秘密にしたのは混乱を避けるためだった。","The reason why he kept it a secret was to avoid confusion."],[1192,3,54,220,2,8,48,"3-TR20","彼女が自殺した本当の理由は定かではない。","The real reason why she killed herself is uncertain."],[1193,3,54,220,3,8,48,"3-TR20","私が電話しているのは、あなたを私の誕生日パーティーに招待するためです。","The reason why I'm calling is to invite you to my birthday party."],[1194,3,54,220,4,8,48,"3-TR20","彼らが交渉を中止した理由を教えて下さい。","Please tell me the reason why they broke off the negotiation."],[1195,3,54,220,5,8,48,"3-TR20","あなたは彼が仕事を辞める理由を知っていますか。","Do you know any reasons why he's going to quit his job?"],[1196,3,54,220,6,8,48,"3-TR20","その会社がこれほど成功している理由は二つある。","There are two reasons why the company is so successful."],[1197,3,54,220,7,8,48,"3-TR20","あなたにそれをできないわけがないでしょ。","There is no reason why you can't do it."],[1198,3,54,220,8,8,48,"3-TR20","彼はその計画がうまくいかない理由をいくつか出した。","He gave several reasons why the plan wouldn't work."],[1199,3,55,221,1,13,48,"3-TR21","君がそれを後悔する日がすぐにやってくるだろう。","The day will soon come when you will regret it."],[1200,3,55,221,2,13,48,"3-TR21","だれでも宇宙旅行を楽しめる日がすぐにやってくるだろう。","The day will soon come when anyone can enjoy space travel."],[1201,3,55,221,3,13,49,"3-TR21","世界の人口が70億を超える日がすぐにやってくるだろう。","The day will soon come when the world population will be over 7 billion."],[1202,3,55,221,4,13,49,"3-TR21","私が英語を勉強しているのは、英語はこの国際社会で不可欠だからだ。","The reason why I'm studying English is that it's necessary in this international society."],[1203,3,55,221,5,13,49,"3-TR21","これは我々が彼の助けを必要とする場合だとは私は思わない。","I don't think this is a case where we need his help."],[1204,3,55,221,6,13,49,"3-TR21","本当においしい食事が食べられるレストランを見つけるのは難しい。","It's hard to find a restaurant where you can have a really good meal."],[1205,3,55,221,7,13,49,"3-TR21","私がその仕事をしたい最大の理由は、私の能力を最大限に発揮できるからだ。","The biggest reason why I want to do the job is that I can make the most of my ability."],[1206,3,55,221,8,13,49,"3-TR21","彼女は英語で簡単な会話が続けられるところまでになった。","She's gotten to the point where she can carry on a simple conversation in English."],[1207,3,55,221,9,13,49,"3-TR21","私が外国に行きたい理由のひとつは、外国の文化に興味があることだ。","One of the reasons why I want to go abroad is that I'm interested in foreign cultures."],[1208,3,55,221,10,13,49,"3-TR21","私は彼と結婚したいと思った時があった。","There was a time when I felt like marrying him."],[1209,3,55,221,11,13,49,"3-TR21","私は転職したいと思うことがある。","There are times when I want to change my job."],[1210,3,55,221,12,13,49,"3-TR21","あなたは真剣に英語を勉強したいのですね。","You want to study English seriously, don't you?"],[1211,3,55,221,13,13,49,"3-TR21","はい、だからここに来たのです。","Yes, that's the reason why I came here."],[1212,3,56,222,1,3,49,"3-TR22","私が英語を話せるということ","that I can speak English"],[1213,3,56,222,2,3,49,"3-TR22","彼女が私よりずっとお金持ちだということ","that she is much richer than I am"],[1214,3,56,222,3,3,49,"3-TR22","彼が渋滞のために遅れたこと","that he was late because of a traffic jam"],[1215,3,56,223,1,5,49,"3-TR22","私はあなたが間違っていると思った。","I thought that you were wrong."],[1216,3,56,223,2,5,49,"3-TR22","君がその人を知っているとは、知らなかった。","I didn't know that you knew the man."],[1217,3,56,223,3,5,49,"3-TR22","彼女は息子が良い仕事に就いたので喜んだ。","She was glad that her son got a good job."],[1218,3,56,223,4,5,49,"3-TR22","彼は水泳が上手いようだ。","It seems that he is a good swimmer."],[1219,3,56,223,5,5,49,"3-TR22","彼は水泳が上手いようだった。","It seemed that he was a good swimmer."],[1220,3,56,224,1,3,49,"3-TR22","問題は彼がフランス語を話せないことだ。","The problem is that he can't speak French."],[1221,3,56,224,2,3,49,"3-TR22","実は私はそれについて何も知らない。","The truth is that I know nothing about that."],[1222,3,56,224,3,3,49,"3-TR22","彼の意見は、我が社はもっとそれに投資すべきだ、ということだった。","His opinion was that our company should invest in it some more."],[1223,3,56,225,1,4,50,"3-TR23","彼はこの仕事の適材だそうだ。","I hear that he is the right man for this position."],[1224,3,56,225,2,4,50,"3-TR23","Tomが宝くじを当てたって信じられますか。","Do you believe that Tom won a prize in the public lottery?"],[1225,3,56,225,3,4,50,"3-TR23","その部屋が家族に小さすぎるとは、彼女は愚痴をこぼさなかった。","She didn't complain that the room was too small for her family."],[1226,3,56,225,4,4,50,"3-TR23","彼はその事を全く覚えていないふりをした。","He pretended that he didn't remember the matter at all."],[1227,3,56,226,1,3,50,"3-TR23","彼は私に銀行員になりたいと言った。","He told me that he wanted to be a bank clerk."],[1228,3,56,226,2,3,50,"3-TR23","秘書は私に客が待っていると知らせた。","My secretary informed me that a client was waiting for me."],[1229,3,56,226,3,3,50,"3-TR23","その人が誠実でないと、彼女を説得してみてはどうですか。","Why don't you try to persuade her that the man isn't sincere?"],[1230,3,56,227,1,3,50,"3-TR23","彼が日本代表になるとは確信できない。","I'm not sure that he'll be the representative of Japan."],[1231,3,56,227,2,3,50,"3-TR23","彼が事故に巻き込まれなくて幸運だった。","He was lucky that he wasn't involved in the accident."],[1232,3,56,227,3,3,50,"3-TR23","私が買った絵が偽物だったことに、とても失望した。","I was very disappointed that the picture I bought was a fake."],[1233,3,56,228,1,8,50,"3-TR24","その会社が赤字なのは本当だ。","It's true that the company is in the red."],[1234,3,56,228,2,8,50,"3-TR24","彼が結婚したって本当かしら。","Is it true that he got married?"],[1235,3,56,228,3,8,50,"3-TR24","売上げがあまりよくないのは、君の責任ではない。","It's not your fault that the sales aren't good enough."],[1236,3,56,228,4,8,50,"3-TR24","雨が降りそうだ。","It looks like it's going to rain."],[1237,3,56,228,5,8,50,"3-TR24","物価があがりそうだ。","It seems like prices will go up."],[1238,3,56,228,6,8,50,"3-TR24","彼がクビになるのは ありそうなことだ。","It is likely that he will get fired."],[1239,3,56,228,7,8,50,"3-TR24","彼女が世界記録を破るということはありそうにないことだ。","It is unlikely that she will break the world record."],[1240,3,56,228,8,8,50,"3-TR24","彼女が時間どおり出勤しなかったので、いらだつ。","It irritates me that she didn't come to the office on time."],[1241,3,56,229,1,4,50,"3-TR24","女性は家に居るべきだという考えは時代遅れだ。","The idea that women should stay home is out of date."],[1242,3,56,229,2,4,50,"3-TR24","彼が高齢だということは非常に有利だ。","The fact that he is very old is a big advantage."],[1243,3,56,229,3,4,50,"3-TR24","彼は大統領に立候補するという計画を断念した。","He gave up the plan that he would stand for president."],[1244,3,56,229,4,4,50,"3-TR24","今年は充実しそうな感じがする。","I have a feeling that this year will be fruitful."],[1245,4,57,230,1,14,51,"4-TR1","彼が時間どおりに来るかどうか","whether he'll come on time or not"],[1246,4,57,230,2,14,51,"4-TR1","どこで私達が結婚式を挙げるか","where we're going to have our wedding ceremony"],[1247,4,57,230,3,14,51,"4-TR1","我々が彼の約束を信用するかどうか","whether we should trust his word"],[1248,4,57,230,4,14,51,"4-TR1","いつそのショーが始まるか","when the show starts"],[1249,4,57,230,5,14,51,"4-TR1","誰が新しい課長になるか","who is going to be the new manager"],[1250,4,57,230,6,14,51,"4-TR1","昨日、あなたが誰と電話で話していたのか","who you were speaking to on the phone yesterday"],[1251,4,57,230,7,14,51,"4-TR1","これは誰のパスポートか","whose passport this is"],[1252,4,57,230,8,14,51,"4-TR1","なぜ彼女は喜んでいるのか","what makes her happy"],[1253,4,57,230,9,14,51,"4-TR1","あなたは何について書いていたのか","what you were writing about"],[1254,4,57,230,10,14,51,"4-TR1","何時にその会議が開かれるのか","what time the conference will be held"],[1255,4,57,230,11,14,51,"4-TR1","これとあれでは、どちらがよかったのか","which was better, this or that"],[1256,4,57,230,12,14,51,"4-TR1","彼らがこの話をどう思っているか","what they think about this story"],[1257,4,57,230,13,14,51,"4-TR1","この仕事がどれほど大切か","how important this business is"],[1258,4,57,230,14,14,51,"4-TR1","なぜ私が英語をこんなに真剣に勉強しているのか","why I'm studying English so seriously"],[1259,4,57,231,1,5,51,"4-TR1","要は君にやる気があるかどうかだ。","The important thing is whether you're willing to do it."],[1260,4,57,231,2,5,51,"4-TR1","私が聞いているのは、いつ彼の都合がつくかだ。","My question is when he will be available."],[1261,4,57,231,3,5,51,"4-TR1","彼の一番の関心事はどの会社で働くかだ。","His biggest concern is which company he should work for."],[1262,4,57,231,4,5,51,"4-TR1","その年は東京でオリンピックが開かれた年だ。","The year is when the Olympics were held in Tokyo."],[1263,4,57,231,5,5,51,"4-TR1","というわけで、彼女は退学になった。","That's why she was kicked out of school."],[1264,4,57,232,1,6,51,"4-TR2","彼がその店を切り盛りできるかどうか、私は自信がない。","I'm not sure whether he can manage the shop or not."],[1265,4,57,232,2,6,51,"4-TR2","私はその職を退きたいかどうかは、明らかにしなかった。","I didn't make it clear whether I wanted to resign the post or not."],[1266,4,57,232,3,6,51,"4-TR2","彼は彼女に彼女はどの国の出身か尋ねた。","He asked her which country she was from."],[1267,4,57,232,4,6,51,"4-TR2","私は誰に傘を貸したのか思い出せない。","I can't remember who I lent my umbrella to."],[1268,4,57,232,5,6,51,"4-TR2","いつ、どのようにして、私に金を返すか言えますか。","Can you tell me when and how you'll give the money back to me?"],[1269,4,57,232,6,6,51,"4-TR2","会議で誰のアイデアが採用されるか興味津々だ。","I'm curious about whose idea will be chosen in the meeting."],[1270,4,57,233,1,4,52,"4-TR2","彼女が来るかどうかは不確かだ。","It's uncertain whether she will come or not."],[1271,4,57,233,2,4,52,"4-TR2","我々は、できる限りのサポートはするが、成功できるかどうかは君の努力次第だ。","Though we'll support you as much as possible, it depends on your efforts whether you can succeed or not."],[1272,4,57,233,3,4,52,"4-TR2","彼が大卒かどうかは、問題ではない。","It doesn't matter whether he is a college graduate."],[1273,4,57,233,4,4,52,"4-TR2","古くても使えればいい。","It doesn't matter how old it is if I can use it."],[1274,4,57,234,1,3,52,"4-TR3","こんな大々的な宣伝が必要かどうか、話し合っていたところだ。","We're talking of whether such a big advertisement is needed or not."],[1275,4,57,234,2,3,52,"4-TR3","どちらの計画が、我々により良い結果をもたらすか、とても興味がある。","I'm very interested in which plan will give us a better result."],[1276,4,57,234,3,3,52,"4-TR3","次期課長を選ぶ際、勤続年数を最優先すべきではない。","When you choose the next manager, you shouldn't give the first priority to how long he's been working."],[1277,4,57,235,1,4,52,"4-TR3","これでいいのかしら。","I wonder if this will do."],[1278,4,57,235,2,4,52,"4-TR3","その人を信用すべきだろうか。","I wonder if I should trust the man."],[1279,4,57,235,3,4,52,"4-TR3","彼女は、その旅行のための金銭的余裕があるのかしら、と思った。","She wondered if she could afford the trip."],[1280,4,57,235,4,4,52,"4-TR3","一体、彼の身に何が起ったのだろう。","I wonder what happened to him."],[1281,4,57,236,1,3,52,"4-TR3","流行に対する我々の知識は、宣伝によって植え付けられる。","Our knowledge of what is popular is fixed by advertise- ments."],[1282,4,57,236,2,3,52,"4-TR3","どのブランドのコンピュータを推薦すべきか分からない。","I have no idea of which brand of computer I should recommend."],[1283,4,57,236,3,3,52,"4-TR3","Davidがどのように昇進して副社長になったか、その話をご存知ですか。","Do you know the story about how David was promoted to vice president?"],[1284,4,58,237,1,6,52,"4-TR4","私の好きなこと","what I like"],[1285,4,58,237,2,6,52,"4-TR4","彼らがしたこと","what they did"],[1286,4,58,237,3,6,52,"4-TR4","過去２年間、我々が主張してきたこと","what we have been insisting on for the past two years"],[1287,4,58,237,4,6,52,"4-TR4","必要なこと","what is necessary"],[1288,4,58,237,5,6,52,"4-TR4","彼を不愉快にしたこと","what made him unhappy"],[1289,4,58,237,6,6,52,"4-TR4","彼が首相になって以来問題となっていること","what has been a problem since he became prime minister"],[1290,4,58,238,1,4,53,"4-TR4","私の留守中にしてもらいたいのは子守です。","What I want you to do during my absence is to take care of the children."],[1291,4,58,238,2,4,53,"4-TR4","彼らが恐れているのは、この地区でよく起る地震です。","What they are afraid of is earthquakes which often occur in this area."],[1292,4,58,238,3,4,53,"4-TR4","私が腹を立てているのは、彼の言う内容ではなくて、その言い方だ。","What makes me angry isn't what he says but how he says it."],[1293,4,58,238,4,4,53,"4-TR4","この仕事で最も重要なことは、経験だ。","What matters most in this job is experience."],[1294,4,58,239,1,4,53,"4-TR5","私が見たことは君が話していたことと全く違った。","What I saw was completely different from what you talked about."],[1295,4,58,239,2,4,53,"4-TR5","君が言われて嫌なことは、他人にも言うべきではない。","You shouldn't tell others what you don't want to be told."],[1296,4,58,239,3,4,53,"4-TR5","君が正しいと信じることをしなさい。","You should do what you believe is right."],[1297,4,58,239,4,4,53,"4-TR5","我々は間違っていると思うことをすべきではない。","We shouldn't do what we think is wrong."],[1298,4,58,240,1,4,53,"4-TR5","現在の私","what I am"],[1299,4,58,240,2,4,53,"4-TR5","過去の彼","what he was"],[1300,4,58,240,3,4,53,"4-TR5","５年前のその町","what the town was five years ago"],[1301,4,58,240,4,4,53,"4-TR5","将来の私","what I will be"],[1302,4,58,241,1,7,53,"4-TR5","今日の彼があるのは、彼が若いときに努力したからだ。","His efforts in his youth made him what he is today."],[1303,4,58,241,2,7,53,"4-TR5","以前の私が恥ずかしい。","I'm ashamed of what I used to be."],[1304,4,58,241,3,7,53,"4-TR5","今の彼女は１０年前の彼女とは違う。","She is different from what she was ten years ago."],[1305,4,58,241,4,7,53,"4-TR5","ありのままの自分を受け入れなさい。","Accept yourself for what you are."],[1306,4,58,241,5,7,53,"4-TR5","私が今日あるのはあなたのおかげです。","I owe what I am now to you."],[1307,4,58,241,6,7,53,"4-TR5","彼がどんなやつか知っているよね。","You know what he is."],[1308,4,58,241,7,7,53,"4-TR5","それは以前とは別物だ。","It is not what it was."],[1309,4,59,242,1,5,53,"4-TR6","英語を勉強している人々","those who are studying English"],[1310,4,59,242,2,5,53,"4-TR6","経理士になりたい人々","those who want to be accountants"],[1311,4,59,242,3,5,53,"4-TR6","教師になりたい者は、大学で教職課程を修めなければならない。","Those who want to be teachers have to finish a training course at college."],[1312,4,59,242,4,5,54,"4-TR6","約束を守らない奴等には我慢できない。","I can't tolerate those who don't keep their word."],[1313,4,59,242,5,5,54,"4-TR6","陰で君の悪口を言う連中に悩まされるな。奴等は君を妬んでいるのだ。","You shouldn't be bothered by those who speak ill of you behind your back, because they just envy you."],[1314,4,59,243,1,4,54,"4-TR6","私がこれまで一緒に働いてきた人々","those who I've been working with"],[1315,4,59,243,2,4,54,"4-TR6","君がよく知っている人達","those who you know well"],[1316,4,59,243,3,4,54,"4-TR6","来春、我が社が雇いたい人達の選考は終わっていますか。","Have you picked out those who we want to employ next spring?"],[1317,4,59,243,4,4,54,"4-TR6","君がよく知っている人達をパーティーに招待したらどうですか。","Why don't you invite those who you know well to the party?"],[1318,4,60,244,1,3,54,"4-TR7","君がしなければならないことの全て","all you have to do"],[1319,4,60,244,2,3,54,"4-TR7","私が今あなたにお見せできる全てのもの","all I can show you now"],[1320,4,60,244,3,3,54,"4-TR7","彼が彼女のためにできたことの全て","all he could do for her"],[1321,4,60,245,1,4,54,"4-TR7","君はここで電話番だけすればよい。","All I want you to do here is to answer the phone."],[1322,4,60,245,2,4,54,"4-TR7","彼が興味のあることの全ては金だ。","All he is interested in is money."],[1323,4,60,245,3,4,54,"4-TR7","彼には非常に世話になっているので、それだけしか頼めませんでした。","As I owe a lot to him, that was all I could ask him for."],[1324,4,60,245,4,4,54,"4-TR7","私が5歳のときに亡くなった祖父のことを、覚えているだけ教えて下さい。","Please tell me all you remember about my grandfather, who passed away when I was five."],[1325,4,61,246,1,4,54,"4-TR8","その登山に唯一成功した人","the only person that was successful in the mountaineering"],[1326,4,61,246,2,4,54,"4-TR8","長い間探していた正にその本","the very book that I looked for for a long time"],[1327,4,61,246,3,4,54,"4-TR8","オスカーを授与された最初の黒人女優","the first black actress that was presented with an Oscar"],[1328,4,61,246,4,4,54,"4-TR8","その作家が書いた最も長い小説","the longest novel that the author has written"],[1329,4,61,247,1,9,54,"4-TR8","これは私が楽しめる唯一のテレビ番組です。","This is the only TV program that gives me a good time."],[1330,4,61,247,2,9,54,"4-TR8","これこそ正に野党が期待していた返答だ。","This is the very answer that was expected by the opposition parties."],[1331,4,61,247,3,9,54,"4-TR8","彼は日本で５００本塁打を達成した三人目の野球選手となった。","He became the third baseball player that hit 500 home runs in Japan."],[1332,4,61,247,4,9,54,"4-TR8","それはこの絵に付けられた最も高い値段でした。","That was the highest price that was offered for this painting."],[1333,4,61,247,5,9,55,"4-TR8","彼女は私が研究所で一緒に働いた唯一の女性です。","She is the only woman I worked with in the laboratory."],[1334,4,61,247,6,9,55,"4-TR8","彼こそこの仕事に採用したい男だ。","He is the very man I want to hire for the job."],[1335,4,61,247,7,9,55,"4-TR8","この子は彼女が今の夫との間につくった二番目の子供です。","The boy is the second child she has with her present husband."],[1336,4,61,247,8,9,55,"4-TR8","彼女は私がかつて会った中で最も美しい女性です。","She is the most beautiful lady I've ever seen."],[1337,4,61,247,9,9,55,"4-TR8","それは我社が経験した中で最も深刻な経済問題である。","That is the most serious economic problem our company has suffered from."],[1338,4,61,248,1,3,55,"4-TR8","彼はいわゆる仕事中毒だ。","He is what is called a workaholic."],[1339,4,61,248,2,3,55,"4-TR8","彼女には豊かな才能があり、その上、彼女は美しい。","She's so talented and, what's more, beautiful."],[1340,4,61,248,3,3,55,"4-TR8","道に迷った、さらに悪いことに、雨が降り出した。","I got lost and, what was worse, it began raining."],[1341,4,62,249,1,7,55,"4-TR9","いつ始めるべきか","when to start"],[1342,4,62,249,2,7,55,"4-TR9","どこにそれを提出すべきか","where to hand it in"],[1343,4,62,249,3,7,55,"4-TR9","誰とその事を相談すべきか","whom to discuss the matter with"],[1344,4,62,249,4,7,55,"4-TR9","誰の考えを採用すべきか","whose idea to choose"],[1345,4,62,249,5,7,55,"4-TR9","何をすべきか","what to do"],[1346,4,62,249,6,7,55,"4-TR9","どの学校で英会話を勉強すべきか","which school to study English conversation at"],[1347,4,62,249,7,7,55,"4-TR9","どのようにして、ここから空港に行くべきか","how to get to the airport from here"],[1348,4,62,250,1,8,55,"4-TR9","彼の誕生日に、何をあげたらよいのか分からない。","I don't know what to give him for his birthday."],[1349,4,62,250,2,8,55,"4-TR9","プロ用のこのカメラの使い方を理解するのは難しい。","It's difficult to understand how to use this camera for pro- fessionals."],[1350,4,62,250,3,8,55,"4-TR9","君が引退した後、誰に席を譲るかを決めておくことは大切だ。","It's important to decide whom to give your position to after you retire."],[1351,4,62,250,4,8,55,"4-TR9","どの方法を採用するかを考えることは必要である。","It's necessary to think about which method to adopt."],[1352,4,62,250,5,8,55,"4-TR9","我々は緊急時にどこへ避難すべきか話し合うべきだ。","We'd better talk about where to take refuge in case of emergency."],[1353,4,62,250,6,8,55,"4-TR9","会社を辞めて独立すべきかどうか迷っています。","I'm wondering whether to leave the company to start my own business."],[1354,4,62,250,7,8,55,"4-TR9","問題は、最良の結果を得るために、いつそれに投資すべきかだ。","The question is when to invest in it to get the best results."],[1355,4,62,250,8,8,56,"4-TR9","私が先ず知りたいことは、そんな複雑な計画をどのように実現するかだ。","What I want to know first is how to realize such a complicated plan."],[1356,4,62,251,1,5,56,"4-TR10","彼が寝過ごすこと","his oversleeping"],[1357,4,62,251,2,5,56,"4-TR10","看護師が不規則な時間に働くこと","nurses(') working in irregular hours"],[1358,4,62,251,3,5,56,"4-TR10","娘が成績を上げないこと","my daughter('s) not improving her grades"],[1359,4,62,251,4,5,56,"4-TR10","窓を開けていただけませんか","Would you mind opening the window?"],[1360,4,62,251,5,5,56,"4-TR10","窓を開けてもよろしいでしょうか。","Would you mind my opening the window?"],[1361,4,62,252,1,8,56,"4-TR10","私はNancyが夜遅くにピアノを弾くのは嫌だ。","I don't like Nancy('s) playing the piano late at night."],[1362,4,62,252,2,8,56,"4-TR10","私は彼が私の商売の邪魔をするのが嫌だ。","I hate his getting in the way of my business."],[1363,4,62,252,3,8,56,"4-TR10","彼がオフィスで煙草を吸うのは我慢できない。","I can't stand his smoking in the office."],[1364,4,62,252,4,8,56,"4-TR10","私達は上司が会社の金を何やら不正に扱っているのを見つけた。","We found our boss('s) doing something dishonest with the company's money."],[1365,4,62,252,5,8,56,"4-TR10","彼らはJohnがこんなに良い役職を受けないことを理解できなかった。","They couldn't understand John('s) not accepting such a good position."],[1366,4,62,252,6,8,56,"4-TR10","私の一番の喜びは、君が世界選手権を制覇したことだ。","My greatest pleasure is your winning the world champion- ship."],[1367,4,62,252,7,8,56,"4-TR10","私が心配していたことは、父が酒を飲み過ぎ、煙草を吸い過ぎることだ。","What I was worrying about was my father('s) drinking and smoking too much."],[1368,4,62,252,8,8,56,"4-TR10","ご尽力戴いたことに心から感謝します。","I really appreciate you working so hard."],[1369,4,62,253,1,11,56,"4-TR11","こんな寒い日に車を洗うのを手伝ってくれて有難う。","Thank you for helping me to wash my car on such a cold day."],[1370,4,62,253,2,11,56,"4-TR11","英語を話しているときに、小さな間違いを恐れるな。","Don't be afraid of making small mistakes in speaking English."],[1371,4,62,253,3,11,56,"4-TR11","妹が一人でその危険な場所に行かないよう彼は主張している。","He insists on his sister('s) not going to the dangerous place alone."],[1372,4,62,253,4,11,56,"4-TR11","彼女が熱心に英語を教えることに、私は満足している。","I'm satisfied with her teaching English enthusiastically."],[1373,4,62,253,5,11,56,"4-TR11","彼の意見を聞いて、私は自分がしようとしていたことを止めることにした。","After hearing his opinion, I decided to cancel what I was going to do."],[1374,4,62,253,6,11,57,"4-TR11","高校を卒業する前に、彼には外国で生活ができる程の英語力があった。","Before finishing high school, his English was good enough to live abroad."],[1375,4,62,253,7,11,57,"4-TR11","彼は私たちを見ると、挨拶もせずに部屋を出て行った。","When he saw us, he left the room without saying good-by."],[1376,4,62,253,8,11,57,"4-TR11","貴方にお会いすることを楽しみにしております。","I'm looking forward to seeing you."],[1377,4,62,253,9,11,57,"4-TR11","貴方からのお便りを楽しみにしております。","I'm looking forward to hearing from you."],[1378,4,62,253,10,11,57,"4-TR11","最善を尽くしたが、結果は彼が期待したものではなかった。","In spite of doing his best, the result was not what he expected."],[1379,4,62,253,11,11,57,"4-TR11","息子が店からお金を盗んだことを、彼はその店の主人に詫びた。","He apologized to the owner for his son('s) stealing money from the shop."],[1380,4,63,254,1,5,57,"4-TR12","私は少し前に、彼が駅の正面で、タクシーから降りるのを見た。","A while ago I saw him get out of a cab in front of the station."],[1381,4,63,254,2,5,57,"4-TR12","私は彼が何か文句をいうのを聞いたことがない。","I've never heard him complain about anything."],[1382,4,63,254,3,5,57,"4-TR12","私たちは今朝地震があったとき、家が激しく揺れるのを感じた。","We felt our house shake violently during the earthquake this morning."],[1383,4,63,254,4,5,57,"4-TR12","その少年は、風船が夜空に上って行くのを見つめた。","The boy watched the balloon rise into the night sky."],[1384,4,63,254,5,5,57,"4-TR12","200年ぶりに雲仙の噴火が観測された。","Mt. Unzen was observed to erupt for the first time in 200 years."],[1385,4,63,255,1,5,57,"4-TR12","両親が間近に迫っている私の結婚式について内緒話をしているのを聞いた。","I overheard my parents talking in whispers about my up- coming marriage."],[1386,4,63,255,2,5,57,"4-TR12","どこであなたは彼らがジョギングしているのを見たのですか。","Where did you see them jogging?"],[1387,4,63,255,3,5,57,"4-TR12","だれかが私の名前を呼んでいるのが聞こえましたか。","Did you hear someone calling my name?"],[1388,4,63,255,4,5,57,"4-TR12","一昨日、私はあなたがこの通りを歩いていくのを見かけたわよ。","I saw you walking down the street the day before yesterday."],[1389,4,63,255,5,5,57,"4-TR12","私がようやく何かが焦げている臭いに気付いた時には、もう既に手遅れだった。","It was already too late when I finally smelled something burning."],[1390,4,63,256,1,2,57,"4-TR12","私たちはその工場を訪れ、自動車が造られているのを見た。","We visited the factory and saw cars made."],[1391,4,63,256,2,2,57,"4-TR12","スワヒリ語が話されるのを聞いたことがありますか。","Have you ever heard Swahili spoken?"],[1392,4,64,257,1,3,57,"4-TR13","長らくお待たせしまして、申し訳ございません。","I'm sorry to have kept you waiting so long."],[1393,4,64,257,2,3,57,"4-TR13","列車はとても混雑していたので、京都までずっと立ちっぱなしでいた。","The train was so crowded that I was kept standing all the way to Kyoto."],[1394,4,64,257,3,3,58,"4-TR13","教科書を閉じたままにして下さい。","Please keep your textbook closed."],[1395,4,64,258,1,2,58,"4-TR13","誰が水を出しっぱなしにしているのだ。","Who has left the water running?"],[1396,4,64,258,2,2,58,"4-TR13","クラブでどんなに忙しくても、宿題を中途半端にしてはいけない。","No matter how busy you are with your club activity, you shouldn't leave your homework half done."],[1397,4,64,259,1,3,58,"4-TR13","気がつくと私は病院にいた。そして私に何が起こったのか、思い出した。","I found myself lying in the hospital and remembered what had happened to me."],[1398,4,64,259,2,3,58,"4-TR13","彼が以前に得た情報とは異なり、その場所は人里離れた所であった。","Unlike the information he got earlier, he found the place deserted."],[1399,4,64,259,3,3,58,"4-TR13","その封筒を光にかざすと、中に100ドル紙幣が入っているのが分かった。","I held the envelope to the light and found it containing a 100-dollar bill."],[1400,4,64,260,1,3,58,"4-TR13","目を閉じて、彼女は大統領の就任演説を聞いた。","With her eyes closed, she listened to the inauguration address made by the president."],[1401,4,64,260,2,3,58,"4-TR13","とても寒かったので、彼女は一晩中ガスストーブをつけて寝た。","It was so cold that she slept with the gas heater burning all night long."],[1402,4,64,260,3,3,58,"4-TR13","口を一杯にしてしゃべるな。","Don't speak with your mouth full."],[1403,4,65,261,1,6,58,"4-TR14","眠っている赤ちゃん","a sleeping baby"],[1404,4,65,261,2,6,58,"4-TR14","燃えている火","burning fire"],[1405,4,65,261,3,6,58,"4-TR14","吠えている犬","a barking dog"],[1406,4,65,261,4,6,58,"4-TR14","興奮する試合","an exciting game"],[1407,4,65,261,5,6,58,"4-TR14","がっかりする知らせ","discouraging news"],[1408,4,65,261,6,6,58,"4-TR14","実に興味深い話","a really interesting story"],[1409,4,65,262,1,5,58,"4-TR14","その壊れた窓","the broken window"],[1410,4,65,262,2,5,58,"4-TR14","その負傷した人々","the injured people"],[1411,4,65,262,3,5,58,"4-TR14","中古車","a used car"],[1412,4,65,262,4,5,58,"4-TR14","落ち葉","fallen leaves"],[1413,4,65,262,5,5,58,"4-TR14","引退した先生方","retired teachers"],[1414,4,65,263,1,5,59,"4-TR14","その遊泳中の少女は、突然波にのまれ溺死した。","The swimming girl was suddenly carried away by the waves and drowned."],[1415,4,65,263,2,5,59,"4-TR14","来たる試験に向けての激励の言葉が生徒達に与えられた。","Encouraging words for the coming exam were given to the students."],[1416,4,65,263,3,5,59,"4-TR14","負傷した兵士はヘリコプターで赤十字病院に運ばれた。","The wounded soldier was sent to the Red Cross Hospital by helicopter."],[1417,4,65,263,4,5,59,"4-TR14","医者は死に逝く人を楽に逝かせるべきだと、私は思う。","I think doctors should let dying people go peacefully."],[1418,4,65,263,5,5,59,"4-TR14","好きな番組を楽しんでいるとき、いらいらするＣＭは実に嫌なものだ。","I really hate irritating commercials when I'm enjoying my favorite programs."],[1419,4,65,264,1,5,59,"4-TR14","ドアのところに立っている男","the man standing at the door"],[1420,4,65,264,2,5,59,"4-TR14","野心的に話している政治家","the politician speaking ambitiously"],[1421,4,65,264,3,5,59,"4-TR14","子供が食べ残した食べ物","the food left by children"],[1422,4,65,264,4,5,59,"4-TR14","Nancyという名の少女","a girl named Nancy"],[1423,4,65,264,5,5,59,"4-TR14","有名な作家に書かれた小説","a novel written by a famous novelist"],[1424,4,65,265,1,5,59,"4-TR15","眼鏡をかけているその老夫人は、かつてHollywoodの有名な女優でした。","The old lady wearing glasses was once a famous actress in Hollywood."],[1425,4,65,265,2,5,59,"4-TR15","その医者に治療を受けていた患者は奇跡的回復を遂げた。","The patient treated by the doctor made a miraculous recovery."],[1426,4,65,265,3,5,59,"4-TR15","教授は彼の生徒が積極的に勉強しているのをとても誇りに思っている。","The professor is very proud of his students studying aggressively."],[1427,4,65,265,4,5,59,"4-TR15","私達は期末試験の後の長期休暇を楽しみに待っている。","We are looking forward to the long holidays coming after the final exam."],[1428,4,65,265,5,5,59,"4-TR15","昨日Parisから航空便で送った小包が、すぐあなたの手元に着きます。","You'll soon get a parcel sent from Paris yesterday by airmail."],[1429,4,65,266,1,3,59,"4-TR15","無駄に使われたお金","money spent wastefully"],[1430,4,65,266,2,3,59,"4-TR15","国際的に使用される言語","a language used internationally"],[1431,4,65,266,3,3,59,"4-TR15","見事に脱走した囚人","the prisoner escaped successfully"],[1432,4,65,267,1,4,60,"4-TR16","有意義に過ごされなかった時間","time not spent meaningfully / not meaningfully spent time"],[1433,4,65,267,2,4,60,"4-TR16","煮沸していない水","water not boiled / not boiled water"],[1434,4,65,267,3,4,60,"4-TR16","政治学を専攻していない学者達","scholars not specializing in politics"],[1435,4,65,267,4,4,60,"4-TR16","オモチャで遊んでいない子供達","children not playing with the toy"],[1436,4,65,268,1,8,60,"4-TR16","台風で壊滅したその橋をすぐには修復できない。","The bridge completely destroyed by the typhoon cannot be restored soon."],[1437,4,65,268,2,8,60,"4-TR16","時を正確に刻まない時計は修理しなければならない。","A watch not keeping good time needs to be repaired."],[1438,4,65,268,3,8,60,"4-TR16","所長のサインのないその契約書は無効だ。","The contract not signed by the manager is not valid."],[1439,4,65,268,4,8,60,"4-TR16","その製品が雑に設計されているために、そのメーカーは不評を得た。","Because of the poorly designed products, the maker got a bad name."],[1440,4,65,268,5,8,60,"4-TR16","その上司は一生懸命に働かない社員に決して良い扱いをすることはない。","The boss never gives favorable treatment to those employees not working hard."],[1441,4,65,268,6,8,60,"4-TR16","彼女は忙しいとき、よく冷凍食品や缶詰で料理をする。","When she's busy, she often cooks with frozen or canned food."],[1442,4,65,268,7,8,60,"4-TR16","税関で検閲を受けていない本をこの国に持ち込むことはできない。","You cannot bring books not checked by customs into this country."],[1443,4,65,268,8,8,60,"4-TR16","過ぎ去った日々は忘れて、将来に向けて新たな希望を抱くよう努めなさい。","Forget the days gone by and try to get new hope for the future."],[1444,4,66,269,1,6,60,"4-TR17","ヒントを見て答えが分かった。","Seeing the hint, I got the answer."],[1445,4,66,269,2,6,60,"4-TR17","結末を知っていたので、彼女はその映画を楽しむことはできなかった。","Knowing the ending, she couldn't enjoy the movie."],[1446,4,66,269,3,6,60,"4-TR17","その本を読めば、彼の理論が分かるようになるでしょう。","Reading the book, you'll understand his theory."],[1447,4,66,269,4,6,60,"4-TR17","君の言うことは認めるが、やはり君に賛成ではない。","Admitting what you say, I still don't agree with you."],[1448,4,66,269,5,6,60,"4-TR17","ラジオを聞きながら、老人は朝食を取った。","The old man ate breakfast, listening to the radio."],[1449,4,66,269,6,6,60,"4-TR17","一か月の休暇を取って、私たちは西海岸で楽しく過ごした。","Taking a month's vacation, we enjoyed ourselves on the West Coast."],[1450,4,66,270,1,2,60,"4-TR17","その事を聞かれて、彼女は曖昧な返事をした。","Being asked about the matter, she gave a vague answer."],[1451,4,66,270,2,2,60,"4-TR17","両親に放って置かれて、彼女は非行少女になった。","Being neglected by her parents, she became a delinquent."],[1452,4,66,271,1,2,60,"4-TR17","証拠も見せずに、私が犯人だとどうして言えるのだ。","Not giving any evidence, how can you say I'm the criminal?"],[1453,4,66,271,2,2,60,"4-TR17","何を言ったらいいのかわからず、私は黙っていた。","Not knowing what to say, I remained silent."],[1454,4,66,272,1,2,61,"4-TR18","その喜劇を見て、彼女は笑わずにはいられなかった。","Watching the comedy, she couldn't help laughing."],[1455,4,66,272,2,2,61,"4-TR18","そこでの生活にも慣れ、彼女のホームシックは治った。","She got over her homesickness, getting used to the life there."],[1456,4,66,273,1,7,61,"4-TR18","こんなに多くの納税者のお金を無駄遣いして、あの政治家はどうやって我々の信用を得られるのだろう。","Wasting so much taxpayers' money, how can that politician win our confidence?"],[1457,4,66,273,2,7,61,"4-TR18","彼はその当時、自活しながら、その資格を取るために勉強した。","At that time, he studied to get the qualification, supporting himself."],[1458,4,66,273,3,7,61,"4-TR18","こんなに煙草を吸って酒を飲んで、君は本当に病気を治したいのかね。","Do you really want to cure your disease, smoking and drinking so much?"],[1459,4,66,273,4,7,61,"4-TR18","ずさんに組織され、支援する投資家もほとんどなく、その会社は倒産しつつある。","Organized in a bad way and supported by few investors, the company is going bankrupt."],[1460,4,66,273,5,7,61,"4-TR18","昇進も昇給もなく、彼は人事部に不平を言った。","Not getting a promotion or a raise, he made a complaint to the personnel department."],[1461,4,66,273,6,7,61,"4-TR18","彼の経験不足を考慮して、そのレースでは彼を先頭でスタートさせるべきだ。","We should give him a head start in the race, considering his lack of experience."],[1462,4,66,273,7,7,61,"4-TR18","多大な困難を克服し、彼らは不可能と思われていたことを達成した。","They achieved what'd been thought impossible, overcoming a lot of difficulties."],[1463,4,66,274,1,5,61,"4-TR18","アメリカ人と比べると、日本人は遠まわしに話す傾向がある。","Compared with Americans, Japanese tend to speak indirectly."],[1464,4,66,274,2,5,61,"4-TR18","市場の状態を考慮すれば、新事業を始める時期ではないと私は思う。","Considering the market conditions, I don't think it's a good time to start a new business."],[1465,4,66,274,3,5,61,"4-TR18","ピアノの練習を始めたばかりであることを考えれば、彼女がこうも上手に演奏するのは驚きだ。","Seeing that she's just begun to practice the piano, it's amazing she plays so well."],[1466,4,66,274,4,5,61,"4-TR18","一般的に言って、この仕事は彼のような性格の人には向いていない。","Generally speaking, this job isn't suitable for a man of his character."],[1467,4,66,274,5,5,61,"4-TR18","率直に言って、君がそれを今やろうが後でやろうが何も違いはない。","Frankly speaking, it makes no difference whether you do it now or later."],[1468,4,67,275,1,5,61,"4-TR19","パーティーの後に、冷蔵庫に残っていた食べ物はなかった。","No food was left in the refrigerator after the party."],[1469,4,67,275,2,5,61,"4-TR19","パーティーの後に、冷蔵庫に残っていたものはなかった。","Nothing was left in the refrigerator after the party."],[1470,4,67,275,3,5,62,"4-TR19","彼が講義で言ったことを理解した生徒はいなかった。","No students understood what he talked about in the lecture."],[1471,4,67,275,4,5,62,"4-TR19","彼が講義で言ったことを理解した者はいなかった。","Nobody understood what he talked about in the lecture."],[1472,4,67,275,5,5,62,"4-TR19","このエンジンには他に悪いところは何もない。","Nothing else is wrong with the engine."],[1473,4,67,276,1,11,62,"4-TR19","私には朝食を取る時間がない。","I have no time to eat breakfast."],[1474,4,67,276,2,11,62,"4-TR19","私にはテレビを見るのに費やす時間がない。","I have no time I can spend watching TV."],[1475,4,67,276,3,11,62,"4-TR19","私には君にこれ以上話すことはない。","I have nothing to say to you anymore."],[1476,4,67,276,4,11,62,"4-TR19","私には客をもてなすものはない。","I have nothing I can entertain the visitors with."],[1477,4,67,276,5,11,62,"4-TR19","何か特別な好みはありますか。","Do you have any special preference?"],[1478,4,67,276,6,11,62,"4-TR19","いいえ、特に何も。","No, nothing in particular."],[1479,4,67,276,7,11,62,"4-TR19","私には兄弟がいない。","I have no brothers or sisters."],[1480,4,67,276,8,11,62,"4-TR19","会議で彼は何も重要なことは言わなかった。","He said nothing important at the conference."],[1481,4,67,276,9,11,62,"4-TR19","彼らはその事件と何ら関係ない。","They have nothing to do with the affair."],[1482,4,67,276,10,11,62,"4-TR19","彼らはその事件と何らかの関係がある。","They have something to do with the affair."],[1483,4,67,276,11,11,62,"4-TR19","彼らはその事件と何らかの関係があるのですか。","Do they have anything to do with the affair?"],[1484,4,67,277,1,2,62,"4-TR19","申し訳ございませんが、只今、空室はございません。","We're sorry there are no rooms available right now."],[1485,4,67,277,2,2,62,"4-TR19","その鉄道事故で負傷した人はいなかった。","There was no one injured in the railway accident. / Nobody was injured in the railway accident."],[1486,4,67,278,1,14,62,"4-TR20","不景気のために、採用された応募者はほとんどなかった。","Few applicants were employed because of the economic slowdown."],[1487,4,67,278,2,14,62,"4-TR20","その国のこの地方ではほとんど雨は降りません。","Very little rain falls in this part of the country."],[1488,4,67,278,3,14,62,"4-TR20","その歌手がここ数年間にレコーディングした歌はほとんどない。","The singer has recorded few songs for the past several years."],[1489,4,67,278,4,14,62,"4-TR20","彼には経験はほとんど無いが、とても才能がある。","Even though he has little experience, he is very talented."],[1490,4,67,278,5,14,62,"4-TR20","日本で江戸時代に海外へ行った人はほとんどいなかった。","There were few people who went abroad in the Edo period in Japan."],[1491,4,67,278,6,14,62,"4-TR20","ゲレンデには雪がほとんどなかったので、スキーができなかった。","We couldn't ski, because there was little snow on the ski slopes."],[1492,4,67,278,7,14,62,"4-TR20","我々の中にそれを買う余裕のある者はほとんどいない。","Few of us can afford to buy it."],[1493,4,67,278,8,14,62,"4-TR20","それらの貧しい子供達を助けるためにほとんど何も行われていない。","Little has been done to help those poor children."],[1494,4,67,278,9,14,63,"4-TR20","会う予定であった人々の誰にも会うことができなかった。","I could meet none of the people I was supposed to."],[1495,4,67,278,10,14,63,"4-TR20","彼女は昨晩ほとんど眠れなかった。","She slept very little last night."],[1496,4,67,278,11,14,63,"4-TR20","彼には長期休暇中の予定がない。","He has no plans for the long holidays."],[1497,4,67,278,12,14,63,"4-TR20","彼には長期休暇中の予定がほとんどない。","He has few plans for the long holidays."],[1498,4,67,278,13,14,63,"4-TR20","今年の梅雨は雨が降らなかった。","We had no rain during this rainy season."],[1499,4,67,278,14,14,63,"4-TR20","今年の梅雨は雨がほとんど降らなかった。","We had little rain during this rainy season."],[1500,4,67,279,1,12,63,"4-TR21","私はそのバンドのメンバー全員を知っているわけではない。","I don't know all of the members of the band."],[1501,4,67,279,2,12,63,"4-TR21","私はそのバンドのメンバーは誰も知らない。","I don't know any of the members of the band."],[1502,4,67,279,3,12,63,"4-TR21","彼は会社で常にトップ・セールスマンだったというわけではない。","He hasn't always been the best salesperson in the firm."],[1503,4,67,279,4,12,63,"4-TR21","彼は会社でトップ・セールスマンになったことがない。","He's never been the best salesperson in the firm."],[1504,4,67,279,5,12,63,"4-TR21","皆が昇進を希望しているわけではない。","Not everybody wants to get a promotion."],[1505,4,67,279,6,12,63,"4-TR21","昇進を希望している者は誰もいない。","Nobody wants to get a promotion."],[1506,4,67,279,7,12,63,"4-TR21","君の欲しいもの全てが手に入るというわけではない。","You cannot get everything you want."],[1507,4,67,279,8,12,63,"4-TR21","君の欲しいものは何も手に入らない。","You cannot get anything you want."],[1508,4,67,279,9,12,63,"4-TR21","それら全てを信じていい訳ではない。","You shouldn't believe all of them."],[1509,4,67,279,10,12,63,"4-TR21","それらの何事も信じてはいけない。","You shouldn't believe any of them."],[1510,4,67,279,11,12,63,"4-TR21","ここではいつもネクタイをしなければならないのですか。","Do I always have to wear a tie here?"],[1511,4,67,279,12,12,63,"4-TR21","いえ、必ずしもそういうわけではありません。","No, not necessarily."],[1512,4,67,280,1,6,63,"4-TR21","彼はそのレースに勝つどころではない。","He is far from winning the race."],[1513,4,67,280,2,6,63,"4-TR21","彼女の知性を言い表すことはできない。","Her intelligence is beyond description."],[1514,4,67,280,3,6,63,"4-TR21","彼はもうその村には住んでいない。","He no longer lives in the village."],[1515,4,67,280,4,6,63,"4-TR21","人類が癌を克服する日は遠くないだろう。","It won't be long before mankind overcomes cancer."],[1516,4,67,280,5,6,63,"4-TR21","間違いなく彼はそこに着いたら電話してくるだろう。","No doubt he'll call us when he gets there."],[1517,4,67,280,6,6,63,"4-TR21","Smith氏は社長ではなくて副社長です。","Mr. Smith isn't president but vice president."],[1518,4,68,281,1,5,63,"4-TR22","もしお金が充分にあれば、その土産を買うことができるのだが。","If I had enough money, I could buy that souvenir."],[1519,4,68,281,2,5,63,"4-TR22","君はそんなに飲まなければ、もっと健康なのに。","You would be in better health if you didn't drink so much."],[1520,4,68,281,3,5,64,"4-TR22","もしピアノが弾けたら、君のために弾いてあげるんだけど。","If I could play the piano, I would play for you."],[1521,4,68,281,4,5,64,"4-TR22","私があなただったらそうはしないでしょう。","If I were you, I wouldn't do that."],[1522,4,68,281,5,5,64,"4-TR22","もし億万長者だったらお金をどう使いますか？","If you were a billionaire, how would you spend your money?"],[1523,4,68,282,1,5,64,"4-TR22","もしお金が充分にあれば、その土産を買うことができたのだが。","If I had had enough money, I could have bought that souvenir."],[1524,4,68,282,2,5,64,"4-TR22","そこで彼女に会っていれば、その手紙を彼女に渡すことができたのだが。","If I had seen her there, I could have given her the letter."],[1525,4,68,282,3,5,64,"4-TR22","彼女はその求人広告を見ていたら、その仕事に応募していたでしょう。","She would have applied for the job if she had seen the classified ad."],[1526,4,68,282,4,5,64,"4-TR22","あなたが病気だと知っていたらお訪ねしていたのですが。","If I had known you were ill, I would have visited you."],[1527,4,68,282,5,5,64,"4-TR22","もし運転手がもっと気をつけていればその事故は起こっていなかっただろう。","If the driver had been more careful, the accident wouldn't have happened."],[1528,4,68,283,1,3,64,"4-TR22","もし、あのときお金を残しておけば、今その土産を買うことができるのだが。","If I had saved enough money then, I could buy that souvenir now."],[1529,4,68,283,2,3,64,"4-TR22","彼が１ヵ月前に知らせておいてくれたなら、私達は今こんなに慌てていないだろう。","If he had given us one month's notice, we wouldn't be in such a hurry now."],[1530,4,68,283,3,3,64,"4-TR22","もしすぐに手術を受けていなかったら、彼は今頃死んでいるだろう。","If he hadn't had an operation immediately, he would be dead by now."],[1531,4,68,284,1,6,64,"4-TR23","そのことについて、何か知っていればいいのだが。","I wish I knew something about the matter."],[1532,4,68,284,2,6,64,"4-TR23","金持ちだったらいいのになあ。","I wish I were rich."],[1533,4,68,284,3,6,64,"4-TR23","もっと若かったらいいのになあ。","I wish I were younger."],[1534,4,68,284,4,6,64,"4-TR23","鳥だったらいいのになあ。","I wish I were a bird."],[1535,4,68,284,5,6,64,"4-TR23","明日、パーティーに来ますか。","Will you come to the party tomorrow?"],[1536,4,68,284,6,6,64,"4-TR23","そうできればいいのですが、出張の用意をしなければならないのです。","I wish I could, but I have to prepare for the business trip."],[1537,4,68,285,1,3,64,"4-TR23","そのとき、そのことについて、何か知っていればよかったのだが。","I wish I had known something about the matter then."],[1538,4,68,285,2,3,64,"4-TR23","君とそのパーティーを楽しむことができればよかったのだが。","I wish I had been able to enjoy the party with you."],[1539,4,68,285,3,3,64,"4-TR23","若いときにもっと勉強しておけばよかった。","I wish I had studied harder when I was young."],[1540,4,68,286,1,3,64,"4-TR23","彼女はまるで幽霊でも見ているかのような顔付だ。","She looks as if she saw a ghost."],[1541,4,68,286,2,3,65,"4-TR23","彼女はまるで十代前半に見える。","She looks as if she were in her early teens."],[1542,4,68,286,3,3,65,"4-TR23","私は宝くじで１等賞を当て、まるで夢でも見ているかのような気分だった。","Winning the first prize in the public lottery, I felt as if I were dreaming."],[1543,4,68,287,1,3,65,"4-TR23","彼女はまるで幽霊でも見たかのような顔付きだ。","She looks as if she had seen a ghost."],[1544,4,68,287,2,3,65,"4-TR23","彼はまるでその風景を見たかのように絵を描いた。","He painted the picture as if he had seen the scenery."],[1545,4,68,287,3,3,65,"4-TR23","彼女はまるで何も起こらなかったかのようにふるまった。","She acted as though nothing had happened."],[1546,4,68,288,1,4,65,"4-TR24","もう寝る時間ですよ。","It's time you went to bed."],[1547,4,68,288,2,4,65,"4-TR24","もう起きる時間ですよ。","It's time you got up."],[1548,4,68,288,3,4,65,"4-TR24","もう私たちは仕事に戻る時間ですよ。","It's time we got back to work."],[1549,4,68,288,4,4,65,"4-TR24","休暇を取ってもいいころかなと思う。","I think it's about time I took a vacation."],[1550,4,68,289,1,2,65,"4-TR24","あなたの援助がなければ、今、こんなことはできないでしょうに。","If it were not for your help, I couldn't do such a thing now."],[1551,4,68,289,2,2,65,"4-TR24","彼がいなければ、我々はどうやってこの仕事ができるだろうか。","If it were not for him, how could we do this work?"],[1552,4,68,290,1,2,65,"4-TR24","あなたの援助がなかったならば、こんなことはできなかったでしょうに。","If it had not been for your help, I couldn't have done such a thing then."],[1553,4,68,290,2,2,65,"4-TR24","彼女の助言がなかったら、私は事業に失敗していただろう。","If it had not been for her advice, I would have failed in the business."],[1554,4,68,291,1,2,65,"4-TR24","あの時のあなたの援助がなかったならば、今こんなことはできないでしょう。","If it had not been for your help then, I couldn't do such a thing now."],[1555,4,68,291,2,2,65,"4-TR24","医者の適切な処置がなかったら、私は今生きていないだろう。","If it had not been for the doctor's proper treatment, I wouldn't be alive now."],[1556,4,68,292,1,4,65,"4-TR24","仮にＵＦＯを見たらどうしますか。","If you were to see a UFO, what would you do?"],[1557,4,68,292,2,4,65,"4-TR24","この地域に大きな地震が起こったとしたら、我々は何もできないだろう。","If a big earthquake were to occur in this area, we could do nothing."],[1558,4,68,292,3,4,65,"4-TR24","万一明日雨が降れば、私たちは予定を変えなければならないでしょう。","If it should rain tomorrow, we'll have to change the schedule."],[1559,4,68,292,4,4,65,"4-TR24","私が外出中に万一彼女が来たら、すぐに戻ると言っておいて下さい。","If she should come while I'm out, tell her I'll be back soon."]];
+
+    const ITEMS = ECOP_RAW.map(r => ({
+      id: r[0], level: r[1], unitId: r[2], no: r[3],
+      subIdx: r[4], subTotal: r[5], page: r[6], track: r[7],
+      jp: r[8], en: r[9]
+    }));
+
+    const STORAGE_KEY = 'ecop_trainer_v1';
+    const CIRCLED = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮','⑯','⑰','⑱','⑲','⑳'];
+
+    const DEFAULT_STORE = {
+      ratings: {},
+      settings: {
+        level: 0,
+        unitId: -1,
+        rangeRows: [{ from: '', to: '' }],
+        filterMode: 'all',
+        orderMode: 'seq',
+        prosody: true,
+        autoSpeak: false,
+        speechRate: 1,
+        dark: false,
+        printProsody: true,
+        printFoldLine: true
+      }
+    };
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STORE));
+        const parsed = JSON.parse(raw);
+        return {
+          ratings: parsed.ratings || {},
+          settings: Object.assign({}, DEFAULT_STORE.settings, parsed.settings || {})
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STORE));
+      }
+    }
+
+    let store = loadStore();
+    if (!Array.isArray(store.settings.rangeRows) || store.settings.rangeRows.length === 0) {
+      store.settings.rangeRows = [{ from: '', to: '' }];
+    }
+
+    function saveStore() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+    }
+
+    let queue = [];
+    let currentIdx = 0;
+    let revealed = false;
+    let currentDrill = [];
+
+    function escHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // ==================== PROSODY RENDERER ====================
+    const WEAK_WORDS = new Set([
+      'a','an','the','am','is','are','was','were','be','been','being',
+      'to','of','in','on','at','for','with','by','from','into','about','as','than','that',
+      'and','or','but','if','so','because','while','when','where','who','which',
+      'i','you','he','she','it','we','they','me','him','her','us','them',
+      'my','your','his','its','our','their','do','does','did','have','has','had',
+      'will','would','shall','should','can','could','may','might','must'
+    ]);
+    const CHUNK_BREAKERS = new Set([
+      'in','on','at','to','for','with','by','from','about','after','before','because',
+      'when','where','while','if','that','which','who','but','and','or','than','as'
+    ]);
+
+    function renderEnglishHtml(en, useProsody) {
+      if (!useProsody) return escHtml(en);
+      const parts = String(en).split(' / ');
+      return parts.map(part => {
+        const tokens = part.trim().split(/\s+/);
+        let out = [];
+        let sinceBreak = 0;
+        tokens.forEach((tok, idx) => {
+          const clean = tok.toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, '');
+          if (idx > 0 && sinceBreak >= 3 && CHUNK_BREAKERS.has(clean)) {
+            out.push('<span class="p-slash">╱</span>');
+            sinceBreak = 0;
+          }
+          const isWeak = WEAK_WORDS.has(clean) && !tok.endsWith('?') && idx !== tokens.length - 1;
+          out.push('<span class="' + (isWeak ? 'p-weak' : 'p-strong') + '">' + escHtml(tok) + '</span>');
+          sinceBreak++;
+          if (/[,;:]$/.test(tok) && idx < tokens.length - 1) {
+            out.push('<span class="p-slash">╱</span>');
+            sinceBreak = 0;
+          }
+        });
+        return out.join(' ');
+      }).join(' <span class="p-slash">/</span> ');
+    }
+
+    // ==================== FILTERING ====================
+    function getActiveRanges() {
+      const res = [];
+      (store.settings.rangeRows || []).forEach(r => {
+        const f = parseInt(r.from, 10);
+        const t = parseInt(r.to, 10);
+        if (!isNaN(f) && !isNaN(t)) res.push([Math.min(f, t), Math.max(f, t)]);
+        else if (!isNaN(f)) res.push([f, f]);
+        else if (!isNaN(t)) res.push([t, t]);
+      });
+      return res;
+    }
+
+    function getFilteredItems() {
+      const s = store.settings;
+      const ranges = getActiveRanges();
+      let list = ITEMS.filter(it => {
+        if (ranges.length > 0) {
+          const inRange = ranges.some(([a, b]) => it.no >= a && it.no <= b);
+          if (!inRange) return false;
+        } else {
+          if (s.level > 0 && it.level !== s.level) return false;
+          if (s.unitId >= 0 && it.unitId !== s.unitId) return false;
+        }
+        const r = store.ratings[it.id] || '';
+        if (s.filterMode === 'unseen' && r !== '') return false;
+        if (s.filterMode === 'weak' && r !== 'bad' && r !== 'warn') return false;
+        if (s.filterMode === 'bad' && r !== 'bad') return false;
+        if (s.filterMode === 'good' && r !== 'good') return false;
+        return true;
+      });
+
+      if (s.orderMode === 'random') {
+        list = list.slice();
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+        }
+      } else if (s.orderMode === 'weakFirst') {
+        const rank = { bad: 0, warn: 1, '': 2, good: 3 };
+        list = list.slice().sort((a, b) => {
+          const ra = rank[store.ratings[a.id] || ''];
+          const rb = rank[store.ratings[b.id] || ''];
+          return ra !== rb ? ra - rb : a.id - b.id;
+        });
+      }
+      return list;
+    }
+
+    function rebuildQueue(resetIndex) {
+      queue = getFilteredItems();
+      if (resetIndex || currentIdx >= queue.length) currentIdx = 0;
+      revealed = false;
+      renderPractice();
+      updateMatchBadge();
+    }
+
+    function updateMatchBadge() {
+      const cnt = getFilteredItems().length;
+      const badge = document.getElementById('matchCountBadge');
+      if (badge) badge.textContent = cnt.toLocaleString() + '文';
+    }
+
+    // ==================== PRACTICE RENDER ====================
+    function renderPractice() {
+      const pillsEl = document.getElementById('practicePills');
+      const counterEl = document.getElementById('practiceCounter');
+      const progEl = document.getElementById('practiceProgress');
+      const jpEl = document.getElementById('jpDisplay');
+      const enBox = document.getElementById('enBox');
+      const enHint = document.getElementById('enHiddenHint');
+      const enEl = document.getElementById('enDisplay');
+
+      if (queue.length === 0) {
+        pillsEl.innerHTML = '<span class="pill">該当なし</span>';
+        counterEl.textContent = '0 / 0';
+        progEl.style.width = '0%';
+        jpEl.textContent = '条件に一致する文がありません。「出題設定」で条件を変更してください。';
+        enBox.classList.remove('revealed');
+        enHint.style.display = 'block';
+        enEl.style.display = 'none';
+        document.querySelectorAll('.rate-btn').forEach(b => b.classList.remove('active'));
+        return;
+      }
+
+      const it = queue[currentIdx];
+      const unit = ECOP_UNITS[it.unitId];
+      const subMark = it.subTotal > 1 ? '-' + (CIRCLED[it.subIdx - 1] || it.subIdx) : '';
+      pillsEl.innerHTML =
+        '<span class="pill pill-accent">Lv.' + it.level + '</span>' +
+        '<span class="pill">S' + it.no + subMark + '</span>' +
+        '<span class="pill">' + escHtml(unit ? unit.name : '') + '</span>' +
+        '<span class="pill">p.' + it.page + '</span>';
+
+      counterEl.textContent = (currentIdx + 1) + ' / ' + queue.length;
+      progEl.style.width = (((currentIdx + 1) / queue.length) * 100).toFixed(1) + '%';
+      jpEl.textContent = it.jp;
+
+      if (revealed) {
+        enBox.classList.add('revealed');
+        enHint.style.display = 'none';
+        enEl.style.display = 'block';
+        enEl.innerHTML = renderEnglishHtml(it.en, store.settings.prosody);
+      } else {
+        enBox.classList.remove('revealed');
+        enHint.style.display = 'block';
+        enEl.style.display = 'none';
+      }
+
+      const curRate = store.ratings[it.id] || '';
+      document.querySelectorAll('.rate-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.rate === curRate);
+      });
+    }
+
+    function revealAnswer() {
+      if (queue.length === 0 || revealed) return;
+      revealed = true;
+      renderPractice();
+      if (store.settings.autoSpeak) speakCurrent();
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('このブラウザは音声読み上げに未対応です');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const clean = String(text).split(' / ')[0];
+      const uttr = new SpeechSynthesisUtterance(clean);
+      uttr.lang = 'en-US';
+      uttr.rate = Number(store.settings.speechRate) || 1;
+      const voices = window.speechSynthesis.getVoices();
+      const enVoice = voices.find(v => /^en[-_]US/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
+      if (enVoice) uttr.voice = enVoice;
+      window.speechSynthesis.speak(uttr);
+    }
+
+    function speakCurrent() {
+      if (queue.length === 0) return;
+      speakText(queue[currentIdx].en);
+    }
+
+    function rateCurrent(rate) {
+      if (queue.length === 0) return;
+      const it = queue[currentIdx];
+      store.ratings[it.id] = rate;
+      saveStore();
+      if (currentIdx < queue.length - 1) {
+        currentIdx++;
+        revealed = false;
+        renderPractice();
+      } else {
+        renderPractice();
+        showToast('このセットの最後まで完了しました');
+      }
+    }
+
+    // ==================== SETUP UI ====================
+    function renderSetupUI() {
+      const chipsEl = document.getElementById('levelChips');
+      const levels = [
+        { v: 0, lbl: '全レベル' },
+        { v: 1, lbl: 'Level 1' },
+        { v: 2, lbl: 'Level 2' },
+        { v: 3, lbl: 'Level 3' },
+        { v: 4, lbl: 'Level 4' }
+      ];
+      chipsEl.innerHTML = levels.map(l =>
+        '<button type="button" class="chip' + (store.settings.level === l.v ? ' active' : '') +
+        '" data-lvl="' + l.v + '">' + l.lbl + '</button>'
+      ).join('');
+      chipsEl.querySelectorAll('.chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          store.settings.level = Number(btn.dataset.lvl);
+          store.settings.unitId = -1;
+          saveStore();
+          renderSetupUI();
+          updateMatchBadge();
+        });
+      });
+
+      const unitSel = document.getElementById('unitSelect');
+      const filteredUnits = store.settings.level > 0
+        ? ECOP_UNITS.filter(u => u.level === store.settings.level)
+        : ECOP_UNITS;
+      unitSel.innerHTML = '<option value="-1">すべての単元（' + filteredUnits.length + '単元）</option>' +
+        filteredUnits.map(u =>
+          '<option value="' + u.id + '"' + (store.settings.unitId === u.id ? ' selected' : '') +
+          '>Lv.' + u.level + ' ' + escHtml(u.name) + '</option>'
+        ).join('');
+
+      document.getElementById('filterMode').value = store.settings.filterMode;
+      document.getElementById('orderMode').value = store.settings.orderMode;
+      document.getElementById('chkAutoSpeak').checked = !!store.settings.autoSpeak;
+      document.getElementById('chkProsodyLive').checked = !!store.settings.prosody;
+      document.getElementById('chkPrintProsody').checked = !!store.settings.printProsody;
+      document.getElementById('chkPrintFoldLine').checked = !!store.settings.printFoldLine;
+      document.getElementById('rateSelect').value = String(store.settings.speechRate || 1);
+
+      renderRangeRows();
+      updateMatchBadge();
+    }
+
+    function renderRangeRows() {
+      const wrap = document.getElementById('rangeRows');
+      wrap.innerHTML = store.settings.rangeRows.map((row, idx) =>
+        '<div class="range-row">' +
+          '<input type="number" class="range-input" data-idx="' + idx + '" data-field="from" min="1" max="292" placeholder="開始 (例: 1)" value="' + escHtml(row.from) + '" />' +
+          '<span class="muted">〜</span>' +
+          '<input type="number" class="range-input" data-idx="' + idx + '" data-field="to" min="1" max="292" placeholder="終了 (例: 18)" value="' + escHtml(row.to) + '" />' +
+          '<button type="button" class="btn btn-sm range-del" data-idx="' + idx + '">削除</button>' +
+        '</div>'
+      ).join('');
+
+      wrap.querySelectorAll('.range-input').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const idx = Number(inp.dataset.idx);
+          const field = inp.dataset.field;
+          store.settings.rangeRows[idx][field] = inp.value;
+          saveStore();
+          updateMatchBadge();
+        });
+      });
+
+      wrap.querySelectorAll('.range-del').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          if (store.settings.rangeRows.length <= 1) {
+            store.settings.rangeRows = [{ from: '', to: '' }];
+          } else {
+            store.settings.rangeRows.splice(idx, 1);
+          }
+          saveStore();
+          renderRangeRows();
+          updateMatchBadge();
+        });
+      });
+    }
+
+    // ==================== A4 PRINT SHEET ====================
+    function buildAndPrintA4(targetItems, customTitle) {
+      const list = targetItems && targetItems.length ? targetItems : getFilteredItems();
+      if (!list.length) {
+        showToast('書き出す対象がありません');
+        return;
+      }
+      const useProsody = !!store.settings.printProsody;
+      const useFoldLine = !!store.settings.printFoldLine;
+      const sheet = document.getElementById('printSheet');
+      sheet.className = (useProsody ? 'with-prosody ' : '') + (useFoldLine ? 'with-fold-line' : '');
+
+      const today = new Date().toLocaleDateString('ja-JP');
+      const title = customTitle || 'ECOP 口頭英作シート（A4左右見開き）';
+      const meta = today + ' ｜ 全 ' + list.length + ' 文' + (useProsody ? ' ｜ 発音ガイドあり' : '');
+
+      let html =
+        '<div class="print-header">' +
+          '<div class="print-title">' + escHtml(title) + '</div>' +
+          '<div class="print-meta">' + escHtml(meta) + '</div>' +
+        '</div>' +
+        '<div class="print-col-heads">' +
+          '<div>日本語（左）</div>' +
+          '<div>英語（右・半分に折って隠せます）</div>' +
+        '</div>';
+
+      let lastUnitId = -1;
+      list.forEach(it => {
+        if (it.unitId !== lastUnitId) {
+          lastUnitId = it.unitId;
+          const u = ECOP_UNITS[it.unitId];
+          html += '<div class="print-unit-banner">Level ' + it.level + ' ｜ ' + escHtml(u ? u.name : '') + '</div>';
+        }
+        const subMark = it.subTotal > 1 ? '-' + (CIRCLED[it.subIdx - 1] || it.subIdx) : '';
+        html +=
+          '<div class="print-row">' +
+            '<div class="print-col-jp">' +
+              '<span class="print-badge">S' + it.no + subMark + '</span>' +
+              '<span>' + escHtml(it.jp) + '</span>' +
+            '</div>' +
+            '<div class="print-col-en">' + renderEnglishHtml(it.en, useProsody) + '</div>' +
+          '</div>';
+      });
+
+      sheet.innerHTML = html;
+      window.print();
+    }
+
+    // ==================== DRILL GENERATOR ====================
+    function initDrillUI() {
+      const sel = document.getElementById('genUnitSelect');
+      sel.innerHTML = '<option value="-1">全単元からランダム</option>' +
+        ECOP_UNITS.map(u => '<option value="' + u.id + '">Lv.' + u.level + ' ' + escHtml(u.name) + '</option>').join('');
+    }
+
+    function generateDrill() {
+      const uid = Number(document.getElementById('genUnitSelect').value);
+      let pool = uid >= 0 ? ITEMS.filter(it => it.unitId === uid) : ITEMS.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      }
+      currentDrill = pool.slice(0, 10);
+      const out = document.getElementById('drillOutput');
+      out.innerHTML = currentDrill.map((it, idx) =>
+        '<div class="drill-item">' +
+          '<div class="drill-jp">' + (idx + 1) + '. ' + escHtml(it.jp) + ' <span class="muted">(S' + it.no + ')</span></div>' +
+          '<div class="drill-en">' + renderEnglishHtml(it.en, store.settings.prosody) + '</div>' +
+        '</div>'
+      ).join('');
+      showToast(currentDrill.length + '問のドリルを作成しました');
+    }
+
+    // ==================== STATS & PROGRESS ====================
+    function renderStats() {
+      let good = 0, warn = 0, bad = 0;
+      ITEMS.forEach(it => {
+        const r = store.ratings[it.id];
+        if (r === 'good') good++;
+        else if (r === 'warn') warn++;
+        else if (r === 'bad') bad++;
+      });
+      const unseen = ITEMS.length - good - warn - bad;
+      document.getElementById('statSummary').innerHTML =
+        '<div class="stat-box"><div class="stat-num" style="color:var(--good);">' + good + '</div><div class="stat-lbl">◎ 言えた</div></div>' +
+        '<div class="stat-box"><div class="stat-num" style="color:var(--warn);">' + warn + '</div><div class="stat-lbl">△ 詰まった</div></div>' +
+        '<div class="stat-box"><div class="stat-num" style="color:var(--bad);">' + bad + '</div><div class="stat-lbl">× 言えない</div></div>' +
+        '<div class="stat-box"><div class="stat-num">' + unseen + '</div><div class="stat-lbl">未学習</div></div>';
+
+      const listEl = document.getElementById('unitProgressList');
+      listEl.innerHTML = ECOP_UNITS.map(u => {
+        const uItems = ITEMS.filter(it => it.unitId === u.id);
+        const uGood = uItems.filter(it => store.ratings[it.id] === 'good').length;
+        const pct = uItems.length ? Math.round((uGood / uItems.length) * 100) : 0;
+        return '<div class="unit-item" data-uid="' + u.id + '">' +
+          '<div>' +
+            '<div class="unit-name">Lv.' + u.level + ' ' + escHtml(u.name) + '</div>' +
+            '<div class="unit-meta">' + uItems.length + '文 ｜ ◎ ' + uGood + '文 (' + pct + '%)</div>' +
+          '</div>' +
+          '<span class="pill pill-accent">練習</span>' +
+        '</div>';
+      }).join('');
+
+      listEl.querySelectorAll('.unit-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const uid = Number(el.dataset.uid);
+          const u = ECOP_UNITS[uid];
+          store.settings.level = u ? u.level : 0;
+          store.settings.unitId = uid;
+          store.settings.rangeRows = [{ from: '', to: '' }];
+          saveStore();
+          renderSetupUI();
+          rebuildQueue(true);
+          switchTab('practice');
+          showToast('「' + (u ? u.name : '') + '」をセットしました');
+        });
+      });
+    }
+
+    // ==================== NAVIGATION & EVENTS ====================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
+      if (tabName === 'stats') renderStats();
+      if (tabName === 'setup') renderSetupUI();
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', !!store.settings.dark);
+      document.getElementById('btnDark').textContent = store.settings.dark ? 'ライト' : 'ダーク';
+    }
+
+    function init() {
+      applyTheme();
+      initDrillUI();
+      renderSetupUI();
+      rebuildQueue(true);
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.addEventListener('click', () => switchTab(b.dataset.tab));
+      });
+
+      document.getElementById('btnDark').addEventListener('click', () => {
+        store.settings.dark = !store.settings.dark;
+        saveStore();
+        applyTheme();
+      });
+
+      document.getElementById('enBox').addEventListener('click', () => {
+        if (!revealed) revealAnswer();
+      });
+      document.getElementById('btnReveal').addEventListener('click', () => {
+        if (!revealed) revealAnswer();
+        else { revealed = false; renderPractice(); }
+      });
+      document.getElementById('btnPrev').addEventListener('click', () => {
+        if (currentIdx > 0) { currentIdx--; revealed = false; renderPractice(); }
+      });
+      document.getElementById('btnNext').addEventListener('click', () => {
+        if (currentIdx < queue.length - 1) { currentIdx++; revealed = false; renderPractice(); }
+      });
+      document.querySelectorAll('.rate-btn').forEach(b => {
+        b.addEventListener('click', () => rateCurrent(b.dataset.rate));
+      });
+      document.getElementById('btnSpeak').addEventListener('click', speakCurrent);
+      document.getElementById('rateSelect').addEventListener('change', e => {
+        store.settings.speechRate = Number(e.target.value);
+        saveStore();
+      });
+      document.getElementById('chkProsodyLive').addEventListener('change', e => {
+        store.settings.prosody = e.target.checked;
+        saveStore();
+        renderPractice();
+      });
+
+      document.getElementById('unitSelect').addEventListener('change', e => {
+        store.settings.unitId = Number(e.target.value);
+        saveStore();
+        updateMatchBadge();
+      });
+      document.getElementById('filterMode').addEventListener('change', e => {
+        store.settings.filterMode = e.target.value;
+        saveStore();
+        updateMatchBadge();
+      });
+      document.getElementById('orderMode').addEventListener('change', e => {
+        store.settings.orderMode = e.target.value;
+        saveStore();
+      });
+      document.getElementById('chkAutoSpeak').addEventListener('change', e => {
+        store.settings.autoSpeak = e.target.checked;
+        saveStore();
+      });
+      document.getElementById('chkPrintProsody').addEventListener('change', e => {
+        store.settings.printProsody = e.target.checked;
+        saveStore();
+      });
+      document.getElementById('chkPrintFoldLine').addEventListener('change', e => {
+        store.settings.printFoldLine = e.target.checked;
+        saveStore();
+      });
+      document.getElementById('btnAddRange').addEventListener('click', () => {
+        store.settings.rangeRows.push({ from: '', to: '' });
+        saveStore();
+        renderRangeRows();
+      });
+      document.getElementById('btnApplySetup').addEventListener('click', () => {
+        rebuildQueue(true);
+        switchTab('practice');
+        showToast(queue.length + '文をセットしました');
+      });
+
+      document.getElementById('btnQuickPrint').addEventListener('click', () => buildAndPrintA4(queue));
+      document.getElementById('btnPracticePrint').addEventListener('click', () => buildAndPrintA4(queue));
+      document.getElementById('btnSetupPrint').addEventListener('click', () => buildAndPrintA4(getFilteredItems()));
+
+      document.getElementById('btnGenDrill').addEventListener('click', generateDrill);
+      document.getElementById('btnPrintDrill').addEventListener('click', () => {
+        if (!currentDrill.length) generateDrill();
+        buildAndPrintA4(currentDrill, 'ECOP 類題ドリル（A4左右見開き）');
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'ecop_backup.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+      document.getElementById('fileImportJson').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed && parsed.ratings) {
+              store.ratings = parsed.ratings;
+              if (parsed.settings) store.settings = Object.assign({}, DEFAULT_STORE.settings, parsed.settings);
+              saveStore();
+              applyTheme();
+              renderSetupUI();
+              rebuildQueue(true);
+              renderStats();
+              showToast('バックアップを読み込みました');
+            }
+          } catch (err) {
+            showToast('JSONの読み込みに失敗しました');
+          }
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById('btnResetProgress').addEventListener('click', () => {
+        if (confirm('学習履歴（◎/△/×）をすべてリセットしますか？')) {
+          store.ratings = {};
+          saveStore();
+          renderStats();
+          renderPractice();
+          showToast('履歴をリセットしました');
+        }
+      });
+
+      document.addEventListener('keydown', e => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+        if (!document.getElementById('tab-practice').classList.contains('active')) return;
+        if (e.code === 'Space') { e.preventDefault(); revealAnswer(); }
+        else if (e.key === '1') rateCurrent('good');
+        else if (e.key === '2') rateCurrent('warn');
+        else if (e.key === '3') rateCurrent('bad');
+        else if (e.key === 'r' || e.key === 'R') speakCurrent();
+        else if (e.key === 'ArrowRight') { if (currentIdx < queue.length - 1) { currentIdx++; revealed = false; renderPractice(); } }
+        else if (e.key === 'ArrowLeft') { if (currentIdx > 0) { currentIdx--; revealed = false; renderPractice(); } }
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
